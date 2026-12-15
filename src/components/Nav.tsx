@@ -71,7 +71,7 @@ export function Nav() {
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
-            className={cn("relative flex h-10 w-10 items-center justify-center", open || !scrolled ? "text-oat" : "text-ink")}
+            className={cn("relative flex size-11 items-center justify-center", open || !scrolled ? "text-oat" : "text-ink")}
           >
             <motion.span className="absolute h-px w-5 bg-current" animate={{ rotate: open ? 45 : 0, y: open ? 0 : -3 }} transition={{ duration: 0.3 }} />
             <motion.span className="absolute h-px w-5 bg-current" animate={{ rotate: open ? -45 : 0, y: open ? 0 : 3 }} transition={{ duration: 0.3 }} />
@@ -87,13 +87,13 @@ export function Nav() {
             id="mobile-menu"
             key="menu"
             data-lenis-prevent
-            className="wine-depth fixed inset-0 z-40 flex flex-col justify-end px-[clamp(16px,4vw,64px)] pb-10 pt-24 text-oat md:hidden"
+            className="wine-depth fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain px-[clamp(16px,4vw,64px)] pb-10 pt-24 text-oat md:hidden"
             initial={{ clipPath: "circle(0% at calc(100% - 36px) 36px)" }}
             animate={{ clipPath: "circle(150% at calc(100% - 36px) 36px)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 36px) 36px)" }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <nav className="grid gap-1">
+            <nav className="mt-auto grid shrink-0 gap-1">
               {navLinks.map((l, i) => (
                 <motion.a
                   key={l.href}

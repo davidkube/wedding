@@ -157,6 +157,11 @@ body {
   mix-blend-mode: soft-light;
   opacity: 0.35;
 }
+
+/* Bring the FAQ texture in below the hero wave so its solid fill joins cleanly. */
+.faq-grain {
+  mask-image: linear-gradient(to bottom, transparent clamp(28px, 6vw, 80px), black calc(clamp(28px, 6vw, 80px) + 52px));
+}
 /* Ghost initials behind a section (W07). */
 @utility ghost-letter {
   font-family: var(--font-serif);

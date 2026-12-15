@@ -8,8 +8,7 @@ import { Section } from "@/components/ui/Section";
 import { Title } from "@/components/ui/Type";
 import { Photo } from "@/components/ui/Photo";
 import { Wave, waveOverlapClass, waveOverlapPaddingClass } from "@/components/ui/Wave";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
-import { ImageReveal } from "@/components/motion/ImageReveal";
+import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/cn";
 import { HoneymoonFund } from "./HoneymoonFund";
 
@@ -47,13 +46,13 @@ export function Faq() {
 
   return (
     <Section id="faq" ground="olive" className={cn("relative z-[1] overflow-hidden", waveOverlapClass, waveOverlapPaddingClass)}>
-      <div aria-hidden className="grain pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden className="grain faq-grain pointer-events-none absolute inset-0 -z-10" />
 
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
         <Title className="mt-0 text-blush">{faq.title}</Title>
         <a
           href="#dress-code"
-          className="mono-caps rounded-full border border-oat/60 px-4 py-2 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oat"
+          className="mono-caps inline-flex min-h-11 items-center rounded-full border border-oat/60 px-4 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oat"
         >
           {faq.dressCodeLink}
         </a>
@@ -71,17 +70,13 @@ export function Faq() {
         <h3 className="inline-block border border-dashed border-olive-light/70 px-[18px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-olive-light">
           {dressCode.eyebrow}
         </h3>
-        <Stagger className="mt-[clamp(20px,3vw,36px)] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(16px,3vw,40px)]">
+        <div className="mt-[clamp(20px,3vw,36px)] grid gap-[clamp(16px,3vw,40px)] sm:grid-cols-2">
           {dressCode.cards.map((c) => (
-            <StaggerItem key={c.title}>
-              <ImageReveal>
-                <div className="relative aspect-[4/5] overflow-hidden">
-                  <Photo image={c.image} placeholder={c.placeholder} tone={c.tone} sizes="(max-width: 768px) 100vw, 560px" />
-                </div>
-              </ImageReveal>
-            </StaggerItem>
+            <div key={c.title} className="relative aspect-[2481/3508] overflow-hidden">
+              <Photo image={c.image} placeholder={c.placeholder} tone={c.tone} sizes="(min-width: 1200px) 540px, (min-width: 640px) 46vw, 92vw" />
+            </div>
           ))}
-        </Stagger>
+        </div>
         <Reveal className="mt-[clamp(20px,3vw,36px)] inline-block max-w-full border border-dashed border-olive-light/70 px-[18px] py-2 font-mono text-[11px] uppercase leading-[1.7] tracking-[0.14em] text-olive-light">
           {dressCode.avoid}
         </Reveal>

@@ -5,7 +5,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/cn";
 
 const variants = {
-  primary: "bg-coral text-oat hover:bg-[#d05f45]",
+  primary: "bg-coral-light text-ink hover:bg-blush",
   secondary: "border-[1.5px] border-olive text-olive hover:bg-olive hover:text-oat",
   light: "border-[1.5px] border-oat/80 text-oat hover:bg-oat hover:text-wine",
   ink: "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-oat rounded-none",

@@ -66,19 +66,19 @@ export function HoneymoonFund() {
         <p className="mt-4 max-w-[38ch] font-serif text-[clamp(17px,2vw,23px)] leading-snug">{gift.intro}</p>
       </div>
 
-      <div className="min-w-0 border border-wine/20 bg-oat px-[clamp(12px,2vw,24px)] py-[clamp(14px,2vw,24px)]">
-        <h4 className="mono-caps text-wine">{gift.bankingTitle}</h4>
+      <div className="min-w-0 border border-wine/20 bg-oat px-2 py-[clamp(14px,2vw,24px)] sm:px-[clamp(12px,2vw,24px)]">
+        <h4 className="mono-caps px-1 text-wine sm:px-0">{gift.bankingTitle}</h4>
         <dl className="mt-2">
           {gift.details.map(({ label, value }) => (
             <div key={label} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1 border-t border-dotted border-wine/30 sm:gap-x-2">
-              <dt className="text-[13px] text-ink-soft">{label}</dt>
+              <dt className="pl-1 text-[13px] text-ink-soft sm:pl-0">{label}</dt>
               <dd className="flex min-w-0 items-center justify-end text-right sm:gap-1">
                 <span className="min-w-0 font-mono text-[13px] font-medium [overflow-wrap:anywhere]">{value}</span>
                 <button
                   type="button"
                   onClick={() => copy(label, value)}
                   aria-label={`${gift.copy} ${label}`}
-                  className="grid h-9 w-8 shrink-0 cursor-pointer place-items-center text-wine hover:bg-blush focus-visible:outline-2 focus-visible:outline-wine sm:w-9"
+                  className="grid h-11 w-9 shrink-0 cursor-pointer place-items-center text-wine hover:bg-blush focus-visible:outline-2 focus-visible:outline-wine sm:size-11"
                 >
                   <CopyIcon copied={copied === label} />
                 </button>
@@ -87,7 +87,7 @@ export function HoneymoonFund() {
           ))}
         </dl>
         <span role="status" className="sr-only">{copied ? `${copied}. ${gift.copied}` : ""}</span>
-        <p className="mt-2 border-t border-dotted border-wine/30 pt-3 font-serif text-[14px] italic text-ink-soft">{gift.referenceNote}</p>
+        <p className="mt-2 border-t border-dotted border-wine/30 px-1 pt-3 font-serif text-[14px] italic text-ink-soft sm:px-0">{gift.referenceNote}</p>
       </div>
     </section>
   );
