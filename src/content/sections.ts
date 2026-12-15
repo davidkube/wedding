@@ -4,13 +4,12 @@
  */
 export const pageSections = [
   { number: 1, id: "top", title: "Hero", content: "hero.ts" },
-  { number: 2, id: "day", title: "The day", content: "day.ts" },
-  { number: 3, id: "rsvp", title: "RSVP", content: "rsvp.ts" },
+  { number: 2, id: "faq", title: "FAQ", content: "faq.ts · dressCode.ts" },
+  { number: 3, id: "day", title: "The day", content: "day.ts" },
   { number: 4, id: "travel", title: "Travel & stay", content: "travel.ts" },
   { number: 5, id: "story", title: "Story", content: "story.ts" },
   { number: 6, id: "stills", title: "Stills", content: "gallery.ts" },
-  { number: 7, id: "faq", title: "FAQ", content: "faq.ts · dressCode.ts" },
-  { number: 8, id: "footer", title: "Footer", content: "footer.ts" },
+  { number: 7, id: "footer", title: "Footer", content: "footer.ts" },
 ] as const;
 
 export type PageSectionId = (typeof pageSections)[number]["id"];

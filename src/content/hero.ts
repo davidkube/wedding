@@ -6,7 +6,7 @@ export const hero = {
   /** One line under the names: when and where. */
   meta: `${event.weekday} ${event.dateLong} · ${venue.place}`,
   ctas: [
-    { label: "RSVP", href: "#rsvp", primary: true },
+    { label: "FAQ & dress code", href: "#faq", primary: true },
     { label: "The day", href: "#day", primary: false },
   ],
   /**

@@ -2,12 +2,16 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { dressCode, faq } from "@/content";
+import { dressCode } from "@/content/dressCode";
+import { faq } from "@/content/faq";
 import { Section } from "@/components/ui/Section";
 import { Title } from "@/components/ui/Type";
 import { Photo } from "@/components/ui/Photo";
+import { Wave, waveOverlapClass, waveOverlapPaddingClass } from "@/components/ui/Wave";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { ImageReveal } from "@/components/motion/ImageReveal";
+import { cn } from "@/lib/cn";
+import { HoneymoonFund } from "./HoneymoonFund";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -42,22 +46,20 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(1);
 
   return (
-    <Section id="faq" ground="wine" className="relative z-0 overflow-hidden">
+    <Section id="faq" ground="olive" className={cn("relative z-[1] overflow-hidden", waveOverlapClass, waveOverlapPaddingClass)}>
       <div aria-hidden className="grain pointer-events-none absolute inset-0 -z-10" />
 
-      <Reveal className="flex flex-wrap items-start gap-x-6 gap-y-2">
-        <Title className="text-blush">{faq.title}</Title>
-        <motion.div
-          className="mt-4 rounded-full bg-oat px-4 py-2.5 font-serif text-[18px] italic text-coral shadow-[0_2px_0_rgba(38,43,33,0.25)]"
-          initial={{ rotate: -7, scale: 0, opacity: 0 }}
-          whileInView={{ rotate: -7, scale: 1, opacity: 1 }}
-          whileHover={{ rotate: 2, scale: 1.06 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.4 }}
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
+        <Title className="mt-0 text-blush">{faq.title}</Title>
+        <a
+          href="#dress-code"
+          className="mono-caps rounded-full border border-oat/60 px-4 py-2 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oat"
         >
-          {faq.sticker}
-        </motion.div>
-      </Reveal>
+          {faq.dressCodeLink}
+        </a>
+      </div>
+
+      <HoneymoonFund />
 
       <Reveal delay={1} className="mt-[clamp(20px,3vw,36px)] grid gap-x-[clamp(24px,4vw,64px)] md:grid-cols-2">
         {faq.items.map((it, i) => (
@@ -65,10 +67,10 @@ export function Faq() {
         ))}
       </Reveal>
 
-      <div className="mt-[clamp(40px,6vw,80px)]">
-        <Reveal className="inline-block border border-dashed border-olive-light/70 px-[18px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-olive-light">
+      <div id="dress-code" className="mt-[clamp(40px,6vw,80px)] scroll-mt-20">
+        <h3 className="inline-block border border-dashed border-olive-light/70 px-[18px] py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-olive-light">
           {dressCode.eyebrow}
-        </Reveal>
+        </h3>
         <Stagger className="mt-[clamp(20px,3vw,36px)] grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(16px,3vw,40px)]">
           {dressCode.cards.map((c) => (
             <StaggerItem key={c.title}>
@@ -84,6 +86,7 @@ export function Faq() {
           {dressCode.avoid}
         </Reveal>
       </div>
+      <Wave fill="oat" elevated />
     </Section>
   );
 }

@@ -18,32 +18,20 @@ Everything a guest reads lives in `src/content/`. Components only lay it out. Sc
 | # | File | What it holds |
 | --- | --- | --- |
 | — | `sections.ts` | Canonical section order and `numberedEyebrow()` helper |
-| — | `site.ts` | Names, date and times, venue and map link, email and phone, RSVP endpoint, page title and Open Graph text |
+| — | `site.ts` | Names, date and times, venue and map link, email and phone, page title and Open Graph text |
 | — | `nav.ts` | Sticky nav links (numbered to match scroll order) |
 | — | `theme.ts` | Palette (mirrored in `src/app/globals.css` under `@theme`) |
 | 01 | `hero.ts` | Eyebrow, name lines, buttons, the ticket card copy, hero photo (or a muted video loop) |
-| 02 | `gallery.ts` | Stills wall prints: captions, filename labels and images |
+| 02 | `faq.ts` | Questions and answers, honeymoon fund copy, and banking details |
+| 02 | `dressCode.ts` | Dress-code guidance and outfit images |
 | 03 | `day.ts` | Day-plan timeline: times, titles, places, photos |
-| 04 | `rsvp.ts` | Summary cards, headline, form labels, options, success and error copy |
-| 05 | `travel.ts` | Three travel columns and the staggered stay cards |
-| 06 | `saveTheDate.ts` | Marquee line (`marquee`); unused save-the-date poster copy |
-| 07 | `story.ts` | Start and end years, chapters on the winding road, the two polaroid photos and captions |
-| 08 | `registry.ts` | Gift copy, amount chips, payment link, bank details |
-| 09 | `faq.ts` | Questions and answers, sticker text, email button |
-| 09 | `dressCode.ts` | Dress-code cards and swatches (same section as FAQ on the page) |
-| 10 | `footer.ts` | Footer link columns, sign-off line, wordmark |
+| 04 | `travel.ts` | Three travel columns and the staggered stay cards |
+| 05 | `story.ts` | Start and end years, chapters on the winding road, the two polaroid photos and captions |
+| 06 | `gallery.ts` | Stills wall prints: captions, filename labels and images |
+| 07 | `footer.ts` | Footer link columns, sign-off line, wordmark |
+| — | `saveTheDate.ts` | Marquee line (`marquee`) and save-the-date poster copy |
 
 Photos go in `public/images/`. Any item with `placeholder: "..."` instead of `image: {...}` renders as a striped block with that label until the photo exists.
-
-## RSVP without a database
-
-The form posts JSON to `rsvpEndpoint` in `src/content/site.ts`. Point it at Formspree, Basin, Getform, a Google Apps Script web app, or your own function. Leave it empty and the form opens the guest's mail client with the reply pre-filled instead.
-
-Fields sent: `name`, `attending`, `meal`, `dietary`, `plusOne`.
-
-## Gifts
-
-Set `paymentUrl` in `src/content/registry.ts` (SnapScan, PayFast, Yoco, PayPal.me). The Give button opens it with `?amount=` and `?message=` appended. Leave it empty and the button reveals the bank details from the same file.
 
 ## Motion
 

@@ -11,10 +11,7 @@ import { SplitLines } from "@/components/motion/SplitWords";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/**
- * One message, one action: the names, a date-and-place line, and RSVP /
- * The day buttons beside the film strip. The invitation card lives in RSVP.
- */
+/** The names, date, and quick links beside the film strip. */
 export function Hero() {
   const reduce = useReducedMotion();
   const blockRef = useRef<HTMLDivElement>(null);
@@ -62,7 +59,7 @@ export function Hero() {
             <FilmStrip className="md:aspect-auto md:min-h-[clamp(440px,50vw,620px)] md:self-stretch" />
           </div>
         </div>
-        <Wave fill="oat" elevated />
+        <Wave fill="olive" elevated />
       </section>
     </div>
   );

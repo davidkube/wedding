@@ -20,8 +20,8 @@ export const footer = {
     {
       title: "You",
       links: [
-        { label: "RSVP", href: "#rsvp" },
         { label: "FAQ", href: "#faq" },
+        { label: "Gifts & banking", href: "#honeymoon-fund" },
       ],
     },
   ],
