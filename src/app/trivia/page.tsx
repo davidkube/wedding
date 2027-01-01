@@ -38,7 +38,7 @@ export default function Play() {
   const submitted = step === total + 1;
   const { rows, error: refreshError, setRows, retry } = useStandings(submitted);
   const mine = rows?.find(row => row.name === nickname);
-  const validTitle = /[a-z0-9]/i.test(answers[titleAt].normalize("NFKD"));
+  const validTitle = /[\p{L}\p{N}]/u.test(answers[titleAt]);
   const done = questions.every((q, i) => i === titleAt ? validTitle : q.choices.includes(answers[i]));
 
   function move(to: number, edit = false) {
