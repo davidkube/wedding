@@ -2,10 +2,10 @@
 
 ## Vercel setup
 
-Connect a persistent Neon Postgres database to the wedding project, with an isolated preview branch. Set the following server variables for Preview and Production in Vercel, using different credentials in each environment.
+Connect a persistent Neon Postgres database to the wedding project, with an isolated preview branch. Set the following server variables for Preview and Production in Vercel, using isolated database branches in each environment.
 
-- `TRIVIA_DATABASE_URL` is a pooled Neon connection string. A Neon integration providing `DATABASE_URL` also works. The database role must be able to create the two tables on first use.
-- `TRIVIA_HOST_PASSWORD` is the private MC password. Use a password manager to generate a random value of at least 24 characters. The application requires at least 16. Never use a public environment variable for either value.
+- `TRIVIA_DATABASE_URL` is a pooled Neon connection string. A Neon integration providing `DATABASE_URL` also works. The database role must be able to create the trivia tables on first use.
+- `TRIVIA_HOST_PASSWORD` is the private MC password. Use a strong password of at least 16 characters or a five-digit PIN. A short PIN is easy to guess. Five incorrect attempts pause new sign-ins for the rest of a one-minute window across the event. Active sessions and guests can continue. Each environment has its own random signing key in Neon. Never use a public environment variable for either value.
 - `TRIVIA_EVENT` is optional. Keep it stable across deployments of the same event. Preview and production use distinct round identifiers.
 
 Redeploy after configuration. Open /trivia in a signed-out browser. The game must offer entry after a guest types a name. A 503 means the database or configuration is unavailable. Verify the public domain and scan a printed proof before the full print run. Keep the projector and MC on the same deployment as guests. Avoid deploying during play.

@@ -1,5 +1,5 @@
 // Isolated integration fixture. Never read or write the wedding database.
-import { randomUUID, randomBytes } from "node:crypto";
+import { randomUUID, randomInt } from "node:crypto";
 import { spawn } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
 import { run } from "./trivia-api.test.mjs";
@@ -33,7 +33,7 @@ async function provision() {
 
 const fixture = await provision();
 const event = "load-" + randomUUID();
-const password = randomBytes(32).toString("hex");
+const password = String(randomInt(100000)).padStart(5, "0");
 const ports = [4181, 4182];
 const urls = ports.map(p => "http://127.0.0.1:" + p);
 const children = [];

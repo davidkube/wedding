@@ -125,4 +125,11 @@ export async function run(urls, password, uri) {
     const { checkBrowser } = await import("./trivia-browser.mjs");
     await checkBrowser(urls, password, winning);
   }
+  for (let i = 0; i < 5; i++) {
+    await request(i, { action: "login", password: "wrong" }, "", false, 401);
+  }
+  await request(1, { action: "login", password }, "", false, 429);
+  await request(0, null, "?view=host", true);
+  await request(1);
+  console.log("Shared MC sign-in limit and independent guest access passed.");
 }

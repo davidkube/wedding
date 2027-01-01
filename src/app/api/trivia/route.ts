@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { control, Problem, record, standings, type Input } from "./leaderboard";
-import { scope } from "./database";
+import { database, hostPassword, scope } from "./database";
 import { answers, alternate } from "./scoring";
 
 export const preferredRegion = "iad1";
@@ -20,24 +20,41 @@ function equal(a: string, b: string) {
   const left = Buffer.from(a), right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
 }
-function secret() {
-  const password = process.env.TRIVIA_HOST_PASSWORD;
-  if (!password || password.length < 16) throw new Problem("The MC desk is not configured.", 503);
-  return password;
+async function sign(token: string) {
+  const db = await database();
+  const [auth] = await db<{ signing_key: string }[]>`
+    select signing_key from wedding_mc_auth where event = ${scope()}`;
+  // Rotating the MC credential invalidates existing cookies. The PIN alone cannot sign one.
+  return createHmac("sha256", auth.signing_key)
+    .update(JSON.stringify([scope(), hostPassword(), token])).digest("base64url");
 }
-function sign(token: string) {
-  return createHmac("sha256", secret()).update(scope() + ":" + token).digest("base64url");
+
+async function verifyLogin(input: unknown) {
+  const db = await database();
+  const matches = typeof input === "string" && equal(hostPassword(), input);
+  // One atomic update across all workers. Blocked requests cannot extend the window.
+  const rows = await db`
+    update wedding_mc_auth set
+      failures = case when ${matches} then 0
+        when window_start <= now() - interval '60 seconds' then 1 else failures + 1 end,
+      window_start = case when failures = 0 or window_start <= now() - interval '60 seconds'
+        then now() else window_start end
+    where event = ${scope()} and (failures < 5 or window_start <= now() - interval '60 seconds')
+    returning failures`;
+  if (!rows.length) throw new Problem("Too many MC sign-in attempts. Try again in a minute.", 429);
+  if (!matches) throw new Problem("Incorrect MC password.", 401);
 }
-function requireHost(req: NextRequest) {
+
+async function requireHost(req: NextRequest) {
   const [expires, nonce, signature] = (req.cookies.get(cookie)?.value || "").split(".");
-  if (!signature || !(Number(expires) > Date.now()) || !equal(sign(expires + "." + nonce), signature)) {
+  if (!signature || !(Number(expires) > Date.now()) || !equal(await sign(expires + "." + nonce), signature)) {
     throw new Problem("Sign in to the MC desk.", 401);
   }
 }
-function session(login: boolean) {
+async function session(login: boolean) {
   const token = Date.now() + lifetime * 1000 + "." + randomUUID();
   const response = json({ ok: true });
-  response.cookies.set(cookie, login ? token + "." + sign(token) : "", {
+  response.cookies.set(cookie, login ? token + "." + await sign(token) : "", {
     path: "/api/trivia", sameSite: "strict", httpOnly: true,
     secure: process.env.NODE_ENV !== "development", maxAge: login ? lifetime : 0,
   });
@@ -47,7 +64,7 @@ function session(login: boolean) {
 export async function GET(req: NextRequest) {
   try {
     const view = req.nextUrl.searchParams.get("view");
-    if (view === "host" || view === "csv") requireHost(req);
+    if (view === "host" || view === "csv") await requireHost(req);
     const state = await standings();
     if (view === "host") return json({ ...state, answers, alternateKey: alternate });
     if (view === "csv") {
@@ -95,13 +112,11 @@ export async function POST(req: NextRequest) {
     const input = await body(req);
     if (input.action === "submit") return json(await record(input));
     if (input.action === "login") {
-      if (typeof input.password !== "string" || !equal(secret(), input.password)) {
-        throw new Problem("Incorrect MC password.", 401);
-      }
-      return session(true);
+      await verifyLogin(input.password);
+      return await session(true);
     }
     if (input.action === "logout") return session(false);
-    requireHost(req);
+    await requireHost(req);
     return json(await control(input));
   } catch (e) { return problem(e); }
 }
