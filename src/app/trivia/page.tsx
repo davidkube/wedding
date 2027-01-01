@@ -36,7 +36,7 @@ export default function Play() {
   const question = questions[step];
   const nickname = displayName(name);
   const submitted = step === total + 1;
-  const { state, error: refreshError, setState, retry } = useStandings("guest", step === -1 || submitted || step === total);
+  const { state, error: refreshError, setState, retry } = useStandings("guest", step === -1 || submitted || (step === total && !sending));
   const rows = state?.rows;
   const mine = rows?.find(row => row.id === round.receipt);
   const stale = !!state && !!round.roundId && round.roundId !== state.round;
@@ -63,6 +63,7 @@ export default function Play() {
         throw Error("Your score hasn’t appeared yet. Please try again.");
       }
       setState(next);
+      retry();
       save({ ...round, receipt: next.receipt, name: nickname, step: total + 1, editing: false });
       focusTitle();
     } catch (err) {

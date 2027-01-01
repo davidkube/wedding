@@ -121,4 +121,8 @@ export async function run(urls, password, uri) {
   assert.equal(reset.rows.length,0);
   await request(1,players[0],"",false,409);
   console.log("MC controls, duplicate names, replay, close, projector, CSV and reset passed.");
+  if (process.env.PLAYWRIGHT_CORE) {
+    const { checkBrowser } = await import("./trivia-browser.mjs");
+    await checkBrowser(urls, password, winning);
+  }
 }

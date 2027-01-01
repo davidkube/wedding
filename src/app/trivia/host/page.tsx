@@ -9,8 +9,8 @@ import { countAt, maxPoints, show, type Board } from "../game";
 import { request, RequestError, useStandings } from "../useStandings";
 
 export default function Host() {
-  const { state, error, locked, setLocked, setState, retry } = useStandings("host");
   const [busy, setBusy] = useState(false);
+  const { state, error, locked, setLocked, setState, retry } = useStandings("host", !busy);
   const [message, setMessage] = useState("");
   async function act(action: string, values: Record<string, unknown> = {}) {
     if (busy) return;

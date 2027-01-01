@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npm run test:trivia
-      - name: Verify 120 concurrent players against isolated Neon
-        run: node scripts/trivia-neon.mjs
+      - name: Install the cloud browser driver
+        run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Verify 120 concurrent players against isolated Neon and play on mobile
+        run: PLAYWRIGHT_CORE="$RUNNER_TEMP/browser/node_modules/playwright-core/index.mjs" node scripts/trivia-neon.mjs
