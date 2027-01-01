@@ -1,0 +1,58 @@
+name: Printed trivia link
+on:
+  push:
+    branches: [codex/trivia-qr-check]
+permissions: {}
+jobs:
+  public-trivia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the printed QR and public guest flow in a fresh mobile browser
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright-core';
+          import { setTimeout as pause } from 'node:timers/promises';
+          const url = 'https://peightonanddavid.co.za/trivia';
+          const expected = 'https://www.p8ondavid.co.za/trivia';
+          const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+          try {
+            const page = await browser.newPage({viewport:{width:360,height:780},isMobile:true,hasTouch:true});
+            page.setDefaultTimeout(15000);
+            for(let n=1;n<=5;n++){
+              try {
+                const res = await page.goto(url, {waitUntil:'domcontentloaded'});
+                console.log('HTTPS landing page', res.status(), page.url());
+                assert.equal(res.status(),200);
+                assert.equal(page.url(),expected);
+                const original = res.request().redirectedFrom();
+                assert.ok(original);
+                assert.equal(original.url(),url);
+                console.log('Original HTTPS redirect', (await original.response()).status());
+                break;
+              } catch (e) {
+                console.log('Attempt',n,e.message.split('\n')[0]);
+                if(n===5) throw e;
+                await pause(20000);
+              }
+            }
+            const guest=page.getByLabel('Your name or nickname');
+            await guest.fill('Browser check');
+            await page.getByRole('button',{name:/Let.s play/}).tap();
+            await page.getByRole('heading',{name:'Where did the couple meet?'}).waitFor();
+            console.log('Printed link reached playable question 1 in mobile Chrome');
+            const api=await page.request.get('https://www.p8ondavid.co.za/api/trivia');
+            assert.equal(api.status(),200);
+            const state=await api.json();
+            assert.equal(state.open,true);
+            assert.equal(state.answers,undefined);
+            console.log('Entries open. Visible players:',state.rows.length);
+            for(const view of ['host','csv']){
+              const response=await page.request.get('https://www.p8ondavid.co.za/api/trivia?view='+view);
+              assert.equal(response.status(),401);
+            }
+            console.log('Guest access to MC and CSV views denied as expected');
+          } finally {await browser.close();}
+          JS
