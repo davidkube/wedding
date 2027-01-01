@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { questions } from "@/content/trivia";
 import { countAt, titleAt } from "./game";
 import { MapChoices } from "./MapChoices";
@@ -127,12 +127,11 @@ function GuestCount({ value, onChange }: Props) {
 
 export function QuizChoices(props: Props) {
   const { index, value, onChange } = props;
-  const shelf = useRef<HTMLDivElement>(null);
   function slide(direction: number) {
-    const el = shelf.current;
+    const el = document.getElementById("poster-shelf");
     if (!el) return;
     const amount = el.clientWidth * 0.88;
-    el.scrollBy({ left: direction * amount, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    el.scrollBy({ left: direction * amount, behavior: "auto" });
   }
   const format = formats[index];
   if (format === "map") return <MapChoices {...props} />;
@@ -157,7 +156,7 @@ export function QuizChoices(props: Props) {
         <span>Browse all {choices.length} titles</span>
         <button type="button" aria-label="More posters" onClick={() => slide(1)}>→</button>
       </div>}
-      <div className="pick-options" ref={shelf}>
+      <div className="pick-options" id={multi ? "poster-shelf" : undefined}>
         {order.map(option => {
           const choice = choices[option];
           return (

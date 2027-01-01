@@ -254,3 +254,5 @@
   font-size: 21px;
 }
 @media (min-width: 550px) { .pick-poster .pick-options .pick-item { flex-basis: 28%; } }
+
+@media (prefers-reduced-motion: no-preference) { #poster-shelf { scroll-behavior: smooth; } }
