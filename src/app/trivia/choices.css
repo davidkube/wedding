@@ -1,0 +1,258 @@
+/* Each format uses the same native toggle, focus and confirmation treatment. */
+.pick-set { max-width: 490px; margin-inline: auto; }
+.pick-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(10px, 3vw, 18px);
+  position: relative;
+}
+:is(.pick-set, .pick-reveal) .pick-item {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #fffbf2;
+  color: var(--color-ink);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 #33241038, 0 4px 10px #31200910;
+  margin: 0;
+  padding: 6px;
+  font-size: clamp(15px, 3.5vw, 18px);
+  line-height: 1.17;
+  text-align: center;
+}
+.pick-set .pick-item[aria-pressed=true] {
+  outline: 3px solid var(--color-olive);
+  outline-offset: 1px;
+}
+.quiz .pick-set .pick-item:focus-visible { outline: 3px solid var(--color-wine); outline-offset: 3px; }
+.pick-check {
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-olive);
+  color: white;
+  border: 2px solid var(--color-oat);
+  font: 600 16px/1 var(--font-body);
+  opacity: 0;
+  transform: scale(.6);
+}
+.pick-item[aria-pressed=true] .pick-check { opacity: 1; transform: scale(1); }
+.pick-label { display: block; font-weight: 500; text-wrap: balance; }
+.pick-art { display: block; width: 100%; }
+.pick-frame { width: 100%; position: relative; display: block; overflow: hidden; background: var(--color-blush); }
+.pick-placeholder { position: absolute; inset: 0; display: grid; place-content: center; color: var(--color-wine); font: italic 22px var(--font-serif); }
+@media (prefers-reduced-motion: no-preference) {
+  .pick-check { transition: transform .2s, opacity .16s; }
+  .pick-set .pick-item { transition: transform .16s; }
+  .pick-set .pick-item:active { transform: scale(.975); }
+}
+
+/* First date postcards and candid prints. */
+.pick-postcard .pick-item, .pick-photo .pick-item, .pick-portrait .pick-item { justify-content: flex-start; border-radius: 2px; }
+.pick-postcard .pick-label, .pick-photo .pick-label, .pick-portrait .pick-label {
+  padding: 9px 1px 6px;
+  margin-block: auto;
+}
+.pick-postcard .pick-label { font: italic clamp(16px,4vw,21px)/1.1 var(--font-serif); color: var(--color-wine); }
+.pick-photo .pick-frame { aspect-ratio: 1.48; }
+.pick-portrait .pick-frame, .pick-boxing .pick-frame { aspect-ratio: 4 / 5; }
+.pick-portrait .pick-item { margin-top: 8px; }
+.pick-portrait .tape { position: absolute; top: -6px; width: 48%; height: 17px; transform: rotate(-5deg); }
+.pick-portrait [data-option="0"] .tape { transform: rotate(5deg); }
+.pick-portrait .pick-label { color: var(--color-wine); font: italic clamp(17px, 4.1vw, 24px)/1.12 var(--font-serif); }
+.pick-portrait .pick-options { padding: 6px 4px; }
+.pick-portrait .pick-options [data-option="1"] { rotate: -2deg; }
+.pick-portrait .pick-options [data-option="0"] { rotate: 2deg; }
+
+/* The bout. */
+.pick-boxing .pick-item {
+  --corner: #983137;
+  color: white;
+  background: var(--corner);
+  border-radius: 0;
+  padding: 5px 5px 0;
+}
+.pick-boxing [data-option="1"] { --corner: #244566; }
+.pick-boxing .pick-frame { filter: grayscale(1) contrast(1.12); }
+.pick-boxing .pick-label { padding: 12px 0; font: 600 clamp(15px,3.5vw,22px) var(--font-body); text-transform: uppercase; }
+.pick-vs {
+  z-index: 1;
+  pointer-events: none;
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  background: var(--color-mustard);
+  border-radius: 50%;
+  padding: .36em;
+  font: italic clamp(22px,5vw,32px)/1 var(--font-serif);
+  box-shadow: 0 0 0 3px var(--color-oat);
+}
+.pick-glove { position: absolute; width: 40%; bottom: 16%; right: 6%; color: #4277b6; transform: rotate(18deg); }
+.pick-boxing [data-option="0"] .pick-glove { color: #d6453e; left: 6%; transform: scaleX(-1) rotate(18deg); }
+
+/* Restaurant matchbooks and the takeaway order slip. */
+.pick-matchbox .pick-item {
+  background: #eee1c8;
+  border-radius: 1px;
+  padding: 6px 6px 0;
+  box-shadow: 0 2px #b5a78e, 0 5px #7d6b58, 0 6px 9px #28180e36;
+  --print: #244f5b;
+}
+.pick-matchbox [data-option="1"] { --print: #751c21; }
+.pick-matchbox [data-option="2"] { --print: #3a5935; }
+.pick-matchbox [data-option="3"] { --print: #24416e; }
+.pick-match-print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  min-height: clamp(96px, 25vw, 146px);
+  color: #fff0cb;
+  background: var(--print);
+  outline: 1px solid currentColor;
+  outline-offset: -5px;
+  padding: 13px 7px;
+  font: 500 clamp(16px, 4vw, 22px)/1.05 var(--font-serif);
+}
+[data-option="1"] .pick-match-print { outline: 3px double #ddba69; outline-offset: -7px; text-transform: uppercase; letter-spacing: .04em; }
+[data-option="2"] .pick-match-print { background: #f3e8ce; color: #904033; font-style: italic; }
+[data-option="3"] .pick-match-print { outline-style: dashed; }
+.pick-motif { font-size: 26px; line-height: 1; margin-bottom: 6px; }
+.pick-motif svg { width: 28px; }
+.pick-strike { display: block; width: 100%; height: 10px; margin-block: 5px; background: radial-gradient(#66372c 1px, transparent 1.3px) 0 0 / 4px 4px, #c19776; }
+.pick-menu, .pick-flights { padding: 12px; }
+.pick-head { margin-bottom: 12px; }
+.pick-menu { color: #8b2524; background: #fff9ec; border: 4px double; }
+.pick-menu .pick-head { font: italic 28px/1.2 var(--font-serif); text-align: center; padding-bottom: 10px; border-bottom: 2px dotted; }
+.pick-menu .pick-options, .pick-flights .pick-options { grid-template-columns: minmax(0,1fr); gap: 10px; }
+.pick-menu .pick-item, .pick-flights .pick-item { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 34px 10px 8px; text-align: left; }
+.pick-menu .pick-item { font: 21px var(--font-serif); box-shadow: none; color: inherit; background: #f8ecd7; }
+.pick-menu .pick-item[aria-pressed=true] { background: var(--color-olive-pale); color: var(--color-ink); }
+.pick-leader { flex: 1; border-bottom: 2px dotted; opacity: .45; }
+.pick-menu .pick-check, .pick-flights .pick-check { top: calc(50% - 13px); right: 5px; }
+
+/* Engagement calendar leaves, clock faces and pet tags. */
+.pick-calendar .pick-item { padding: 0 0 10px; border: 1px solid var(--color-blush); }
+.pick-month { width: 100%; padding: 8px 4px; background: var(--color-wine); color: var(--color-oat); font-weight: 600; border-radius: 5px 5px 0 0; }
+.pick-date { font: clamp(40px, 10vw, 60px)/1.25 var(--font-serif); }
+.pick-clock { max-width: 380px; }
+.pick-clock .pick-art { max-width: 112px; }
+.pick-clock .pick-label { padding-block: 4px; font: 500 17px var(--font-mono); }
+.pick-pet .pick-frame { width: min(100%, 300px); aspect-ratio: 1.55; margin: 0 auto 20px; border-radius: 8px; }
+.pick-pet .pick-item {
+  border-radius: 32px;
+  color: var(--color-ink);
+  background: var(--color-blush);
+  padding-inline: 25px 15px;
+  font: italic 22px var(--font-serif);
+  border: 3px double #9d5647;
+}
+.pick-pet .pick-item::before { content: ""; width: 10px; height: 10px; border-radius: 50%; position: absolute; left: 10px; background: var(--color-oat); box-shadow: inset 1px 1px 2px #734c31; }
+.pick-pet .pick-item[aria-pressed=true] { background: var(--color-olive-pale); border-color: var(--color-olive); }
+
+/* Cloth patches. */
+.pick-badge .pick-item {
+  border: 3px solid #cba565;
+  border-radius: 50% 50% 22% 22% / 32% 32% 30% 30%;
+  padding: 14px 8px;
+  color: #ffeabd;
+  background: #3b563d;
+}
+.pick-badge [data-option="1"] { background: #7f452f; }
+.pick-badge [data-option="2"] { background: #214b5e; }
+.pick-badge [data-option="3"] { background: #692f3a; }
+.pick-badge .pick-art { width: 72%; max-width: 104px; margin-bottom: 5px; }
+.pick-badge .pick-item::before { content: ""; position: absolute; inset: 3px; border-radius: inherit; border: 1px dashed; opacity: .8; }
+.pick-badge .pick-item::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(45deg, #fff2 0 1px, transparent 1px 3px); }
+.pick-badge .pick-label { padding: 0 3px; font-size: clamp(14px, 3vw, 17px); }
+
+/* Screen picks. */
+
+.pick-poster .pick-frame { aspect-ratio: 2 / 3; }
+.pick-poster .pick-item { justify-content: flex-start; padding: 3px; color: var(--color-oat); background: var(--color-olive-black); }
+.pick-poster .pick-label { font-size: 14px; padding: 7px 2px; margin-block: auto; }
+.pick-poster .pick-check { border-radius: 5px; width: 24px; height: 24px; top: 5px; right: 5px; }
+.pick-poster [aria-pressed=false] .pick-check { opacity: 1; transform: none; color: transparent; background: #1f251b88; }
+.pick-note { margin-bottom: 16px; font-size: 16px; }
+.pick-selected { margin-top: 10px; text-align: center; font-size: 14px; }
+
+
+
+/* Guest count ticket. */
+.pick-count { max-width: 420px; margin: auto; background: #fffbf2; border-block: 2px dashed var(--color-olive); padding: 20px 10px; text-align: center; }
+.pick-stepper, .pick-jump, .pick-bonus { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.pick-count button { min-width: 48px; min-height: 48px; border-radius: 100px; font-size: 24px; background: var(--color-olive); color: var(--color-oat); }
+.pick-count button:disabled { opacity: .4; }
+.pick-jump button { padding: 0 20px; background: var(--color-olive-pale); color: var(--color-ink); font: 500 16px var(--font-mono); }
+.pick-stepper { margin-block: 16px; }
+.quiz .pick-stepper input { margin: 0; padding: 0 4px; flex: 1; max-width: 155px; text-align: center; color: var(--color-wine); font: 500 clamp(34px, 9vw, 54px)/1.6 var(--font-mono); }
+.pick-count #count-help { margin: 14px auto; max-width: 27ch; }
+.pick-bonus { border-top: 1px dotted var(--color-stone); padding-top: 12px; font-size: 14px; }
+.pick-bonus span { flex: 1; }
+.pick-bonus b { display: block; color: var(--color-wine); font: 500 clamp(19px,5vw,25px) var(--font-serif); }
+
+/* Departures. */
+.pick-flights { background: var(--color-olive-black); color: #ffda83; border-radius: 6px; }
+.pick-flights .pick-head { font: 500 16px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; padding-block: 4px; }
+.pick-flights .pick-item { background: #353a35; color: white; font: 500 clamp(14px, 3.2vw, 17px)/1.3 var(--font-mono); box-shadow: 0 2px #111710; }
+.pick-flights .pick-item[aria-pressed=true] { outline-color: var(--color-mustard); }
+.pick-flights .pick-flight { color: #ffda83; font-size: 13px; border-right: 1px solid #81857a; padding-right: 9px; }
+.quiz .pick-flights .pick-item:focus-visible { outline-color: var(--color-oat); }
+
+/* The MC view mirrors the winning print without duplicating its controls. */
+.pick-reveal { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 18px; }
+.pick-reveal .pick-item { width: min(38%, 156px); font-size: 15px; }
+.pick-reveal.pick-pet .pick-frame { width: min(80%, 215px); margin: 0; }
+.pick-reveal .pick-label { display: none; }
+.pick-reveal.pick-matchbox .pick-label { display: block; }
+.pick-reveal.pick-boxing .pick-glove { bottom: 4%; }
+.quiz-controls .pick-reveal .pick-item { width: min(40%, 114px); }
+.quiz-controls .pick-reveal .pick-match-print { font-size: 15px; }
+.quiz-controls .pick-reveal.pick-pet .pick-frame { width: 156px; }
+
+/* A peek at the next print signals horizontal scrolling. The buttons work
+   without a swipe, including when the guest uses a keyboard. */
+.pick-poster .pick-options {
+  display: flex;
+  overflow-x: auto;
+  padding: 6px 6px 12px;
+  gap: 10px;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--color-olive) var(--color-blush);
+}
+.pick-poster .pick-options .pick-item { flex: 0 0 43%; scroll-snap-align: start; }
+.poster-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.poster-controls button {
+  flex: 0 0 46px;
+  height: 46px;
+  border: 1px solid var(--color-olive);
+  color: var(--color-olive-black);
+  border-radius: 50%;
+  font-size: 21px;
+}
+@media (min-width: 550px) { .pick-poster .pick-options .pick-item { flex-basis: 28%; } }
+
+@media (prefers-reduced-motion: no-preference) { #poster-shelf { scroll-behavior: smooth; } }

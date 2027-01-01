@@ -1,0 +1,114 @@
+.quiz-atlas {
+  isolation: isolate;
+  margin-inline: auto;
+  width: min(100%, 550px);
+}
+
+.quiz-atlas-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 12px;
+  padding-bottom: 6px;
+}
+
+.quiz-atlas-caption > span:first-child {
+  color: var(--color-wine);
+  font: italic 19px/1.2 var(--font-serif);
+}
+
+.quiz-atlas-map {
+  position: relative;
+  border-radius: 8px;
+  box-shadow: 0 3px 9px #44240f1c;
+  background: #87bdb6;
+}
+
+.quiz-atlas-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.quiz-atlas .quiz-atlas-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+
+.quiz-atlas-pin > span {
+  width: clamp(28px, 8vw, 37px);
+  aspect-ratio: 1;
+  background: var(--color-wine);
+  color: white;
+  font: 600 16px/1 var(--font-body);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff7df;
+  box-shadow: 0 3px 0 #3d211d52, 0 4px 9px #473e313b;
+}
+
+.quiz-atlas-pin[aria-pressed="true"] > span {
+  box-shadow: 0 0 0 3px var(--color-wine), 0 0 0 5px #fff7df;
+  background: var(--color-mustard);
+  color: var(--color-ink);
+}
+
+.quiz-atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.quiz-atlas .quiz-atlas-choice {
+  min-width: 0;
+  min-height: 48px;
+  padding: 7px clamp(5px, 2vw, 12px);
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.7vw, 12px);
+  text-align: left;
+  font: 500 clamp(13px, 3.8vw, 16px)/1.25 var(--font-body);
+  border: 1px solid #948d75;
+  border-radius: 8px;
+  background: #fffbf1;
+  color: var(--color-ink);
+  touch-action: manipulation;
+}
+
+.quiz-atlas-place { min-width: 0; overflow-wrap: anywhere; }
+.quiz-atlas-place small { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
+.quiz-atlas-choice > span:first-child {
+  flex: 0 0 22px;
+  line-height: 22px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--color-wine);
+  font-size: 13px;
+  color: white;
+}
+
+.quiz-atlas .quiz-atlas-choice[aria-pressed="true"] {
+  color: white;
+  background: var(--color-wine);
+  border-color: var(--color-wine);
+}
+
+.quiz-atlas-choice[aria-pressed="true"] > span:first-child {
+  color: var(--color-ink);
+  background: var(--color-mustard);
+}
+
+.quiz-atlas button:focus-visible { outline-color: #191b13; }

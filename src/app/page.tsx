@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/sections/Hero";
 import { Faq } from "@/components/sections/Faq";
@@ -14,6 +15,11 @@ export default function Home() {
       <main>
         {/* 01 Hero · src/content/hero.ts */}
         <Hero />
+          <div className="relative z-[2] bg-olive-black px-5 pt-7 pb-4 text-center">
+            <Link href="/trivia" className="mono-caps inline-flex rounded-full bg-blush px-6 py-4 text-wine hover:bg-oat">
+              Play wedding trivia →
+            </Link>
+          </div>
         {/* 02 FAQ + dress code · src/content/faq.ts · dressCode.ts */}
         <Faq />
         {/* 03 The day · src/content/day.ts */}
