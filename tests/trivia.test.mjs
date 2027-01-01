@@ -10,18 +10,17 @@ registerHooks({
   },
 });
 const { questions } = await import("../src/content/trivia.ts");
-const { demoRows, displayName, emptyBoard, isBoard, isRows, isSheet, practiceBoard, score, show, titleAt } =
+const { demoRows, displayName, emptyBoard, isBoard, isRows, isSheet, practiceBoard, score, show, titleAt, countAt, maxPoints, complete, answerLabel } =
   await import("../src/app/trivia/game.ts");
 
-const winning = questions.map(q => q.example.split("/")[0].trim());
+const winning = questions.map(q => q.example);
 
-test("22 prompts, a single write-in, and an answer for every choice", () => {
+test("22 prompts, a poster selection, a numeric guess and a valid key", () => {
   assert.equal(questions.length, 22);
   assert.equal(titleAt, 18);
   assert.equal(questions.filter(q => !q.choices.length).length, 1);
-  for (const q of questions.filter(q => q.choices.length)) {
-    assert.ok(q.choices.includes(q.example));
-  }
+  assert.equal(countAt, 19);
+  questions.forEach((q, i) => assert.ok(complete(i, q.example)));
   assert.ok(isSheet(winning));
 });
 
@@ -38,18 +37,27 @@ test("nicknames are trimmed, with spaces preserved between words", () => {
   assert.equal(displayName("  "), "");
 });
 
-test("the shared key counts aliases once and awards no credit for blanks", () => {
-  assert.equal(score(winning), 22);
-  assert.equal(score(winning.with(titleAt, "Parks & Recreation")), 22);
-  assert.equal(score(winning.with(titleAt, "THE OFFICE!")), 22);
-  assert.equal(score(winning.with(titleAt, "Another film")), 21);
-  assert.equal(score(winning.with(titleAt, "")), 21);
+test("poster choices must match the entire pair, in either order", () => {
+  assert.equal(score(winning), 24);
+  assert.equal(score(winning.with(18, "Bridgerton / Harry Potter")), maxPoints);
+  assert.equal(answerLabel(18, winning[18]), "Harry Potter, Bridgerton");
+  for (const v of ["Harry Potter", "Friends / Bridgerton / Harry Potter", "Bridgerton / Bridgerton", ""]) {
+    assert.equal(score(winning.with(18, v)), 23);
+  }
   assert.equal(score(questions.map(() => "")), 0);
+});
+
+test("guest-count bonus is symmetric at every boundary", () => {
+  for (let i = 1; i <= 999; i++) {
+    const d = Math.abs(120 - i);
+    assert.equal(score(winning.with(19, String(i))), 21 + (d === 0 ? 3 : d <= 5 ? 2 : d <= 10 ? 1 : 0));
+  }
+  for (const v of ["0", "0120", "1.2", "120 guests", "1000"]) assert.equal(complete(19, v), false);
 });
 
 test("the MC demo uses the shared scoring rules and independent sample players", () => {
   assert.equal(demoRows.length, 3);
-  assert.deepEqual(demoRows.map(r => [r.rank, r.points]), [[1, 19], [2, 16], [3, 13]]);
+  assert.deepEqual(demoRows.map(r => [r.rank, r.points]), [[1, 21], [2, 18], [3, 15]]);
   assert.equal(practiceBoard.practice, true);
   assert.equal(emptyBoard.practice, false);
 });
@@ -68,6 +76,6 @@ test("only restore valid projector and public ranking snapshots", () => {
   assert.ok(isRows(demoRows));
   assert.ok(isRows([]));
   assert.equal(isRows([{ rank: 1, name: "", points: 1 }]), false);
-  assert.equal(isRows([{ rank: 1, name: "Alex", points: 23 }]), false);
+  assert.equal(isRows([{ rank: 1, name: "Alex", points: 25 }]), false);
   assert.equal(isRows([{ rank: 2, name: "Alex", points: 0 }]), false);
 });

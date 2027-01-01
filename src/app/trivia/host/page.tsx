@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { questions } from "@/content/trivia";
 import { Stage, Leaderboard, usePresenter } from "../Stage";
-import { emptyBoard, practiceBoard, show } from "../game";
+import { countAt, emptyBoard, maxPoints, practiceBoard, show } from "../game";
 
 export default function Host() {
   const { board, save, rows, error, pending, retry, temporary } = usePresenter();
@@ -38,12 +38,13 @@ export default function Host() {
           <Leaderboard rows={rows} />
           <details>
             <summary>Preview answer key</summary>
-            <p>The proposal and ceremony time come from the wedding website. The other answers are examples. Everyone is scored against the same key.</p>
+            <p>Some answers are still examples. A perfect score is {maxPoints} points. Guests must select the full set of titles to get the film and TV question right.</p>
             <ol>
               {questions.map((q, i) => (
                 <li className="quiz-entry" key={q.prompt}>
                   <p>{i + 1}. {q.prompt}</p>
                   <strong>{q.example}</strong>
+                  {i === countAt && <small>3 points for an exact guess, 2 within 5, 1 within 10.</small>}
                 </li>
               ))}
             </ol>
@@ -54,6 +55,13 @@ export default function Host() {
             <h2 className="display">On screen</h2>
             <LinkButton variant="light" href="/trivia/screen" target="_blank" rel="noopener">Projector ↗</LinkButton>
           </div>
+          <label className="quiz-jump">Jump to a question
+            <select value={slide} onChange={e => save(show(board, Number(e.target.value)))}>
+              <option value={-1}>Lobby</option>
+              {questions.map((q, i) => <option key={q.prompt} value={i}>{i + 1}. {q.prompt}</option>)}
+              <option value={n}>Leaderboard</option>
+            </select>
+          </label>
           <Stage board={board} rows={rows} />
           <div className="quiz-control-buttons">
             <Button variant="light" disabled={slide < 0} onClick={() => save(show(board, slide - 1))}>← Back</Button>

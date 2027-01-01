@@ -6,7 +6,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { gallery } from "@/content";
 import { questions } from "@/content/trivia";
-import { displayName, isSheet, titleAt } from "./game";
+import { answerLabel, complete, countAt, displayName, isSheet, maxPoints } from "./game";
+import { QuizChoices } from "./QuizChoices";
 import { useSaved } from "./useSaved";
 import { requestStandings, useStandings } from "./useStandings";
 import { Leaderboard } from "./Stage";
@@ -38,8 +39,9 @@ export default function Play() {
   const submitted = step === total + 1;
   const { rows, error: refreshError, setRows, retry } = useStandings(submitted);
   const mine = rows?.find(row => row.name === nickname);
-  const validTitle = /[\p{L}\p{N}]/u.test(answers[titleAt]);
-  const done = questions.every((q, i) => i === titleAt ? validTitle : q.choices.includes(answers[i]));
+  const ready = question && complete(step, answers[step]);
+  const done = questions.every((_, i) => complete(i, answers[i]));
+  const answered = questions.filter((_, i) => complete(i, answers[i])).length;
 
   function move(to: number, edit = false) {
     // Allocate once, before any network request. A timeout can safely reuse the same ID.
@@ -83,7 +85,7 @@ export default function Play() {
           <div>
             <p className="mono-caps quiz-tag">Wedding trivia / 22 questions</p>
             <h1 id="quiz-title" tabIndex={-1} className="display">How well do<br />you <em>know us?</em></h1>
-            <p>Play at your own pace. Submit your answers to see how you rank against the other guests.</p>
+            <p>Play at your own pace. Each answer is worth one point, with two bonus points up for grabs on the guest count.</p>
             <form onSubmit={e => { e.preventDefault(); if (name.trim()) move(0); }}>
               <label htmlFor="player">Your name or nickname</label>
               <input id="player" aria-describedby="quiz-privacy" autoComplete="off" placeholder="e.g. Alex M" maxLength={32} value={name}
@@ -101,37 +103,23 @@ export default function Play() {
           </figure>}
         </div>
       ) : (
-        <section className="quiz-paper">
+        <section className={question ? "quiz-paper quiz-question" : "quiz-paper"}>
           <div className="quiz-row mono-caps">
-            <span>{name}</span>
-            <span>{step < total ? (step + 1) + " / " + total : "22 / 22"}</span>
+            <span className="quiz-player">{name}</span>
+            <span>{step === countAt && "Bonus · "}{step < total ? (step + 1) + " / " + total : total + " / " + total}</span>
           </div>
-          <progress value={answers.filter(a => a.trim()).length} max={total} aria-label="Answered questions" />
+          <progress value={answered} max={total} aria-label="Answered questions" />
           {question ? (
             <form key={step} className="quiz-enter" onSubmit={e => {
               e.preventDefault();
-              if (step === titleAt ? validTitle : answers[step]) move(editing ? total : step + 1);
+              if (ready) move(editing ? total : step + 1);
             }}>
               <h1 className="display" id="quiz-title" tabIndex={-1}>{question.prompt}</h1>
-              {step === titleAt ? (
-                <label>One title
-                  <input value={answers[step]} autoComplete="off" maxLength={80}
-                    placeholder="Type a film or series" onChange={e => select(e.target.value)} />
-                </label>
-              ) : (
-                <div className="quiz-choices" role="group" aria-labelledby="quiz-title">
-                  {question.choices.map((choice, i) => (
-                    <button type="button" key={choice} aria-pressed={answers[step] === choice}
-                      onClick={() => select(choice)}>
-                      <span>{String.fromCharCode(65 + i)}</span>{choice}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <QuizChoices index={step} value={answers[step]} onChange={select} />
               <div className="quiz-row quiz-actions">
                 {editing ? <span>Editing answer</span> :
                   <button className="quiz-link" type="button" onClick={() => move(step - 1)}>← Back</button>}
-                <Button variant="secondary" type="submit" disabled={step === titleAt ? !validTitle : !answers[step]}>
+                <Button variant="primary" type="submit" disabled={!ready}>
                   {editing ? "Save edit" : step === total - 1 ? "Review" : "Next"} →
                 </Button>
               </div>
@@ -156,7 +144,7 @@ export default function Play() {
                 {questions.map((q, i) => (
                   <button key={q.prompt} disabled={sending} onClick={() => move(i, true)}>
                     <span>{i + 1}. {q.prompt}</span>
-                    <strong>{answers[i] || "Add answer"} ↗</strong>
+                    <strong>{complete(i, answers[i]) ? answerLabel(i, answers[i]) : "Add answer"} ↗</strong>
                   </button>
                 ))}
               </div>
@@ -168,7 +156,7 @@ export default function Play() {
               {mine ? (
                 <div className="quiz-ticket" role="status">
                   <span className="mono-caps">Your score</span>
-                  <strong>{mine.points} / {total}</strong>
+                  <strong>{mine.points} / {maxPoints}</strong>
                   <em>Rank #{mine.rank} of {rows?.length}</em>
                 </div>
               ) : rows ? (

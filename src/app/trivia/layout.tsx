@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Monogram } from "@/components/Monogram";
 import { couple, event } from "@/content";
 import "./trivia.css";
+import "./choices.css";
 
 export const metadata: Metadata = {
   title: couple.names + " · Wedding trivia",

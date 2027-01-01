@@ -1,7 +1,8 @@
 "use client";
 
 import { questions } from "@/content/trivia";
-import { demoRows, emptyBoard, isBoard, isRows, type Board, type Row } from "./game";
+import { RevealArt } from "./QuizChoices";
+import { countAt, maxPoints, demoRows, emptyBoard, isBoard, isRows, type Board, type Row } from "./game";
 import { useSaved } from "./useSaved";
 import { useStandings } from "./useStandings";
 
@@ -29,7 +30,7 @@ export function Leaderboard({ rows, current }: { rows: Row[]; current?: string }
         <li key={row.name} aria-current={current === row.name ? "true" : undefined}>
           <span>#{row.rank}</span>
           <span>{row.name}{current === row.name && <strong> · You</strong>}</span>
-          <b>{row.points}/{questions.length}</b>
+          <b>{row.points}/{maxPoints}</b>
         </li>
       ))}
     </ol>
@@ -52,7 +53,13 @@ export function Stage({ board, rows }: { board: Board; rows: Row[] }) {
         <>
           <p className="mono-caps">Question {board.slide + 1} of {questions.length}</p>
           <h1 className="display">{q.prompt}</h1>
-          {board.revealed ? <p className="quiz-reveal quiz-enter">{q.example}</p> : <p>What did you pick?</p>}
+          {board.revealed ? (
+            <div className="quiz-enter">
+              <RevealArt index={board.slide} answer={q.example} />
+              <p className="quiz-reveal">{q.example}</p>
+              {board.slide === countAt && <p>3 points for an exact guess · 2 within 5 · 1 within 10</p>}
+            </div>
+          ) : <p>{board.slide === countAt ? "What was your guess?" : "What did you pick?"}</p>}
         </>
       ) : (
         <>

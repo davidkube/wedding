@@ -21,6 +21,7 @@ test("the guest entry form renders and links to the MC desk", () => {
   const page = html("trivia");
   assert.match(page, /Your name or nickname/);
   assert.match(page, /public leaderboard/);
+  assert.match(page, /two bonus points/);
   assert.match(page, /<input[^>]*id="player"/);
   assert.match(page, /href="\/trivia\/host"/);
 });
@@ -29,6 +30,7 @@ test("the MC desk shows submitted scores, offers sample players and opens the pr
   const page = html("trivia/host");
   assert.match(page, /Guest scores appear automatically after submission/);
   assert.match(page, /Try a reveal with three sample players/);
+  assert.match(page, /Jump to a question/);
   assert.match(page, /href="\/trivia\/screen"/);
   assert.match(page, /href="\/trivia"/);
 });

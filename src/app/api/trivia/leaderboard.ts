@@ -1,6 +1,6 @@
 import type { RuntimeCache } from "@vercel/functions";
 import { questions } from "../../../content/trivia";
-import { score } from "../../trivia/game";
+import { complete, score } from "../../trivia/game";
 
 type Result = { playerId: string; name: string; points: number };
 type Store = Pick<RuntimeCache, "get" | "set">;
@@ -18,12 +18,7 @@ function validate(input: unknown): Result | null {
   const nickname = name.trim().replace(/\s+/g, " ");
   if (!nickname || nickname.length > 32 || /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(nickname)) return null;
   if (!Array.isArray(answers) || answers.length !== questions.length) return null;
-  for (const [i, q] of questions.entries()) {
-    const a = answers[i];
-    if (typeof a !== "string" || (q.choices.length
-      ? !q.choices.includes(a)
-      : a.length > 80 || !/[\p{L}\p{N}]/u.test(a))) return null;
-  }
+  if (!questions.every((_, i) => complete(i, answers[i]))) return null;
   // Neither raw answers nor client-provided points are stored.
   return { playerId: playerId.toLowerCase(), name: nickname, points: score(answers) };
 }
@@ -41,7 +36,7 @@ function standings(entries: Result[]) {
 // within an instance and split the board to reduce cross-instance contention.
 // A real event should use a transactional store with uniqueness constraints.
 export function createLeaderboard(store: Store, deployment: string) {
-  const keys = Array.from({ length: 8 }, (_, i) => "wedding-trivia-v2:" + deployment + ":" + i);
+  const keys = Array.from({ length: 8 }, (_, i) => "wedding-trivia-v3:" + deployment + ":" + i);
   let tail: Promise<void> = Promise.resolve();
   async function load(key: string): Promise<Result[]> {
     const value = await store.get(key);

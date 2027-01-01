@@ -14,7 +14,7 @@ const { createLeaderboard } = await import("../src/app/api/trivia/leaderboard.ts
 
 const game = () => ({
   playerId: crypto.randomUUID(), name: "Jamie",
-  answers: questions.map(q => q.choices.length ? q.example : q.example.split("/")[0]),
+  answers: questions.map(q => q.example),
 });
 const req = (body, origin = "https://example.org") => new Request("https://example.org/api/trivia", {
   method: "POST", headers: { origin, "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -31,8 +31,8 @@ async function checkBoard(cache) {
   const response = await second.submit(req(other));
   assert.equal(response.status, 200);
   const result = { rows: [
-    { name: "Jamie", points: 22, rank: 1 },
-    { name: "Jo A", points: 21, rank: 2 },
+    { name: "Jamie", points: 24, rank: 1 },
+    { name: "Jo A", points: 23, rank: 2 },
   ] };
   assert.deepEqual(await response.json(), result);
   assert.deepEqual(await (await first.read()).json(), result);
@@ -76,7 +76,9 @@ test("concurrent finishes appear once each and tied guests share their rank", as
 test("reject forged, incomplete and cross-site entries, and never acknowledge failed writes", async () => {
   const api = createLeaderboard({ get: () => null, set: () => {} }, "missing");
   assert.equal((await api.submit(req(game(), "https://other.example"))).status, 403);
-  for (const data of [{ points: 22 }, { ...game(), answers: [] }, { ...game(), name: " " },
+  for (const data of [{ points: 22 }, { ...game(), answers: [] },
+    { ...game(), answers: game().answers.with(18, "Bridgerton / Bridgerton") },
+    { ...game(), answers: game().answers.with(19, "120.0") }, { ...game(), name: " " },
     { ...game(), playerId: "abc" }, { ...game(), answers: Array(22).fill("fake") }]) {
     assert.equal((await api.submit(req(data))).status, 400);
   }

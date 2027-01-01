@@ -2,13 +2,13 @@
  * Rehearsal only. The server and demo score the same sample answers.
  * Confirm choices and keep any private final key out of the client bundle.
  */
-export const edition = "A";
+export const edition = "B";
 
 export type Question = {
   prompt: string;
   choices: readonly string[];
   example: string;
-  source?: "story" | "day";
+  source?: "story" | "day" | "couple";
 };
 
 const either = ["Peighton", "David"] as const;
@@ -33,7 +33,7 @@ export const questions: readonly Question[] = [
     ["Pizza", "Curry", "Burgers", "Sushi"], 3),
   pick("What suburb did they live in while they were in Joburg?",
     ["Parkhurst", "Melville", "Rosebank", "Bryanston"], 1),
-  pick("Who kissed who?", ["Peighton kissed David", "David kissed Peighton"], 1),
+  pick("Who went in for the first kiss?", ["Peighton kissed David", "David kissed Peighton"], 1),
   pick("What date was the couple’s engagement?",
     ["14 February 2025", "27 April 2025", "9 August 2025", "16 December 2025"], 2),
   pick("What time does the ceremony start?",
@@ -43,20 +43,20 @@ export const questions: readonly Question[] = [
   pick("What was their first pet’s name?",
     ["Light", "Shadow", "Luna", "Pepper"], 0),
   pick("What went missing on their first camping trip?",
-    ["Car keys", "Tent pegs", "A sleeping bag", "A shoe"], 3),
+    ["Car keys", "A torch", "A backpack", "Sunglasses"], 0, "couple"),
   pick("What is the couple’s favourite outdoor activity?",
-    ["Cycling", "Hiking", "Kayaking", "Camping"], 1),
+    ["Cycling", "Walks in the park", "Kayaking", "Camping"], 1, "couple"),
   pick("What is the first birthday gift the groom got for the bride?",
-    ["A book", "A necklace", "Concert tickets", "A camera"], 2),
+    ["A book", "A necklace", "A group dance class", "A camera"], 2, "couple"),
   pick("What is the first birthday gift the bride got for the groom?",
-    ["A record", "A watch", "A jersey", "A game"], 0),
+    ["A record", "A watch", "A surprise visit to Joburg", "A picnic"], 2, "couple"),
   {
-    prompt: "Name a series or a movie the couple has watched more than once",
-    choices: [],
-    example: "Parks and Recreation / The Office",
+    prompt: "Which of these are we not allowed to watch without each other?",
+    choices: ["Friends", "Harry Potter", "The Office", "Stranger Things", "Bridgerton", "The Lord of the Rings", "Modern Family", "Gilmore Girls"],
+    example: "Harry Potter / Bridgerton",
+    source: "couple",
   },
-  pick("How many guests are attending the wedding?",
-    ["92", "108", "120", "136"], 2),
+  { prompt: "How many guests are attending the wedding?", choices: [], example: "120", source: "couple" },
   pick("What is the couple’s (local) honeymoon destination?",
     ["Knysna", "Hermanus", "Paternoster", "Franschhoek"], 1),
   pick("What is the couple’s plan for their first holiday as a married couple (international)?",
