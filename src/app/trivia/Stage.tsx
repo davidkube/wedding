@@ -57,7 +57,7 @@ export function Stage({ board, rows }: { board: Board; rows: Row[] }) {
             <div className="quiz-enter">
               <RevealArt index={board.slide} answer={q.example} />
               <p className="quiz-reveal">{q.example}</p>
-              {q.alsoAccept && <p>{q.alsoAccept.join(", ")} also earns a point.</p>
+              {q.alsoAccept && <p>{q.alsoAccept.join(", ")} also earns a point.</p>}
               {board.slide === countAt && <p>3 points for an exact guess · 2 within 5 · 1 within 10</p>}
             </div>
           ) : <p>{board.slide === countAt ? "What was your guess?" : "What did you pick?"}</p>}
