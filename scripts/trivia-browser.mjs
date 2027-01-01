@@ -64,10 +64,10 @@ export async function checkBrowser(urls, password, choices) {
     await mc.getByText("New round", {exact:true}).waitFor();
     await mc.locator("select").selectOption("11");
     await mc.getByRole("button",{name:"Reveal",exact:true}).click();
-    await screen.getByText("15:30", {exact:true}).waitFor();
+    await screen.locator(".quiz-reveal").filter({hasText:/^15:30$/}).waitFor();
     await screen.getByText("16:00 also earns a point.").waitFor();
     await mc.getByRole("button",{name:"Show leaderboard",exact:false}).click();
-    await screen.getByText("Mobile guest", {exact:true}).waitFor();
+    await screen.locator(".quiz-standings li").filter({hasText:"Mobile guest"}).waitFor();
     console.log("Mobile Chrome completed 22 rounds, reload and independent MC / projector sync.");
   } finally { await browser.close(); }
 }
