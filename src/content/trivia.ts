@@ -1,7 +1,6 @@
 /**
- * Preview options only. Confirm the choices with Peighton and David before
- * printing. The MC's final answer key stays on the host device.
- * Bump edition whenever the order of questions or choices changes.
+ * Rehearsal only. The server and demo score the same sample answers.
+ * Confirm choices and keep any private final key out of the client bundle.
  */
 export const edition = "A";
 

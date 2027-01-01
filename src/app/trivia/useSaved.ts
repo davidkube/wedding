@@ -13,7 +13,7 @@ function subscribe(update: () => void) {
   };
 }
 
-// Host and projector share a browser profile, never a server-side singleton.
+// Keep drafts on the player's phone and sync presenter controls across tabs.
 export function useSaved<T>(id: string, initial: T, valid: (v: unknown) => v is T) {
   const key = "pd-trivia-" + edition + "-" + id;
   function read() {

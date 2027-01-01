@@ -6,51 +6,73 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { gallery } from "@/content";
 import { questions } from "@/content/trivia";
-import { encode, isSheet, titleAt } from "./game";
+import { displayName, isSheet, titleAt } from "./game";
 import { useSaved } from "./useSaved";
+import { requestStandings, useStandings } from "./useStandings";
+import { Leaderboard } from "./Stage";
 
 const total = questions.length;
-const blank = { name: "", answers: questions.map(() => ""), step: -1, editing: false };
+const blank = { playerId: "", name: "", answers: questions.map(() => ""), step: -1, editing: false };
 const portrait = gallery.stills[0].image;
 
 function isRound(value: unknown): value is typeof blank {
   const round = value as typeof blank | null;
   return !!round && isSheet(round.answers) && typeof round.name === "string" &&
+    typeof round.playerId === "string" && (round.step < 0 || !!round.playerId) &&
     typeof round.editing === "boolean" && Number.isInteger(round.step) &&
     round.step >= -1 && round.step <= total + 1;
 }
 
+function focusTitle() {
+  window.scrollTo({ top: 0, behavior: "instant" });
+  requestAnimationFrame(() => document.getElementById("quiz-title")?.focus({ preventScroll: true }));
+}
+
 export default function Play() {
-  const [round, save, temporary] = useSaved("guest", blank, isRound);
-  const [clipboard, setClipboard] = useState("");
-  const { step, name, answers, editing } = round;
+  const [round, save, temporary] = useSaved("player", blank, isRound);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const { playerId, step, name, answers, editing } = round;
   const question = questions[step];
+  const nickname = displayName(name);
+  const submitted = step === total + 1;
+  const { rows, error: refreshError, setRows, retry } = useStandings(submitted);
+  const mine = rows?.find(row => row.name === nickname);
   const validTitle = /[a-z0-9]/i.test(answers[titleAt].normalize("NFKD"));
   const done = questions.every((q, i) => i === titleAt ? validTitle : q.choices.includes(answers[i]));
+
   function move(to: number, edit = false) {
-    save({ ...round, step: to, editing: edit });
-    window.scrollTo({ top: 0, behavior: "instant" });
-    requestAnimationFrame(() => document.getElementById("quiz-title")?.focus({ preventScroll: true }));
+    // Allocate once, before any network request. A timeout can safely reuse the same ID.
+    save({ ...round, playerId: playerId || crypto.randomUUID(), step: to, editing: edit });
+    setError("");
+    focusTitle();
   }
   function select(answer: string) {
     save({ ...round, answers: answers.map((a, i) => i === step ? answer : a) });
   }
-  function restart() {
-    if (confirm("Clear this phone’s answer sheet and start again?")) {
-      save(blank);
-      setClipboard("");
-      window.scrollTo(0, 0);
+  async function submit() {
+    if (sending || !done || !nickname) return;
+    setSending(true);
+    setError("");
+    try {
+      const next = await requestStandings({ playerId, name: nickname, answers });
+      if (!next.some(row => row.name === nickname)) {
+        throw Error("Your score hasn’t appeared yet. Please try again.");
+      }
+      setRows(next);
+      save({ ...round, name: nickname, step: total + 1, editing: false });
+      focusTitle();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Your answers are saved. Please try again.");
+    } finally {
+      setSending(false);
     }
   }
-  const code = done ? encode(answers) : "";
-  const slip = [code, name.trim(), answers[titleAt].trim()].join(" | ");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(slip);
-      setClipboard("Copied. Send it to the MC to enter your score.");
-    } catch {
-      setClipboard("Select the line below to copy it, or show this screen to the MC.");
-    }
+  function restart() {
+    save(blank);
+    setRows(null);
+    setError("");
+    focusTitle();
   }
 
   return (
@@ -61,14 +83,15 @@ export default function Play() {
           <div>
             <p className="mono-caps quiz-tag">Wedding trivia / 22 questions</p>
             <h1 id="quiz-title" tabIndex={-1} className="display">How well do<br />you <em>know us?</em></h1>
-            <p>Gather your table around one phone. Answer at your own pace, then show the MC your code to join the leaderboard.</p>
+            <p>Play at your own pace. Submit your answers to see how you rank against the other guests.</p>
             <form onSubmit={e => { e.preventDefault(); if (name.trim()) move(0); }}>
-              <label htmlFor="table">Your table or team name</label>
-              <input id="table" autoComplete="off" placeholder="e.g. Table 6" maxLength={32} value={name}
-                onChange={e => save({ ...round, name: e.target.value.replaceAll("|", "") })} />
+              <label htmlFor="player">Your name or nickname</label>
+              <input id="player" aria-describedby="quiz-privacy" autoComplete="off" placeholder="e.g. Alex M" maxLength={32} value={name}
+                onChange={e => save({ ...round, name: e.target.value })} />
+              <small id="quiz-privacy">Your nickname and score will appear on the public leaderboard.</small>
               <Button type="submit" disabled={!name.trim()}>{answers.some(Boolean) ? "Continue" : "Let’s play"} →</Button>
             </form>
-            <p className="quiz-note">Rehearsal · Some choices and answers are examples.</p>
+            <p className="quiz-note">Rehearsal · Sample answers · Temporary rankings</p>
             <Link className="quiz-link" href="/trivia/host">Open MC desk ↗</Link>
           </div>
           {portrait && <figure className="polaroid">
@@ -93,7 +116,7 @@ export default function Play() {
               {step === titleAt ? (
                 <label>One title
                   <input value={answers[step]} autoComplete="off" maxLength={80}
-                    placeholder="Type a film or series" onChange={e => select(e.target.value.replaceAll("|", ""))} />
+                    placeholder="Type a film or series" onChange={e => select(e.target.value)} />
                 </label>
               ) : (
                 <div className="quiz-choices" role="group" aria-labelledby="quiz-title">
@@ -113,37 +136,53 @@ export default function Play() {
                 </Button>
               </div>
             </form>
-          ) : step === total || !done ? (
+          ) : !submitted ? (
             <>
               <h1 className="display" id="quiz-title" tabIndex={-1}>One last look.</h1>
-              <p>Tap any answer to change it. Finish to get your table code.</p>
+              <label>Public leaderboard name
+                <input value={name} maxLength={32} disabled={sending} onChange={e => {
+                  save({ ...round, name: e.target.value });
+                  setError("");
+                }} />
+              </label>
+              <p>Submit to share your nickname and score with the other guests. Your answers are final once you submit.</p>
+              {error && <p role="alert" className="quiz-error">{error}</p>}
+              <Button className="quiz-submit" disabled={sending || !done || !nickname} onClick={submit}>
+                {sending ? "Submitting…" : "Submit"}
+              </Button>
+              <h2 className="display">Your answers</h2>
+              <p>Tap an answer to edit it.</p>
               <div className="quiz-review">
                 {questions.map((q, i) => (
-                  <button key={q.prompt} onClick={() => move(i, true)}>
+                  <button key={q.prompt} disabled={sending} onClick={() => move(i, true)}>
                     <span>{i + 1}. {q.prompt}</span>
                     <strong>{answers[i] || "Add answer"} ↗</strong>
                   </button>
                 ))}
               </div>
-              <Button disabled={!done} onClick={() => move(total + 1)}>Finish &amp; get code →</Button>
+              <button className="quiz-link" onClick={focusTitle}>↑ Back to submit</button>
             </>
           ) : (
             <>
-              <h1 className="display" id="quiz-title" tabIndex={-1}>Over to the MC!</h1>
-              <p>Show the MC your table name, code and title, or send them the copied line. Your score goes on the board when they enter it.</p>
-              <div className="quiz-ticket">
-                <span className="mono-caps">Table code</span>
-                <strong>{code}</strong>
-                <span className="mono-caps">Question 19</span>
-                <em>{answers[titleAt]}</em>
-              </div>
-              <div className="quiz-row">
-                <Button onClick={copy}>Copy entry</Button>
-                <Link className="quiz-link" href="/trivia/host">MC desk ↗</Link>
-              </div>
-              <p role="status">{clipboard}</p>
-              {clipboard && <p className="quiz-copy">{slip}</p>}
-              <button className="quiz-link" onClick={restart}>New table</button>
+              <h1 className="display" id="quiz-title" tabIndex={-1}>Leaderboard</h1>
+              {mine ? (
+                <div className="quiz-ticket" role="status">
+                  <span className="mono-caps">Your score</span>
+                  <strong>{mine.points} / {total}</strong>
+                  <em>Rank #{mine.rank} of {rows?.length}</em>
+                </div>
+              ) : rows ? (
+                <>
+                  <p role="status">Your score is missing from the temporary rankings. You can submit your saved answers again.</p>
+                  <Button disabled={sending} onClick={submit}>{sending ? "Submitting…" : "Submit again"}</Button>
+                  <button className="quiz-link" disabled={sending} onClick={() => move(total)}>Review entry</button>
+                </>
+              ) : !refreshError && <p role="status">Checking your rank…</p>}
+              {error && <p role="alert" className="quiz-error">{error}</p>}
+              {refreshError && <p role="alert" className="quiz-error">{refreshError} <button className="quiz-link" onClick={retry}>Refresh</button></p>}
+              {rows && <Leaderboard rows={rows} current={nickname} />}
+              <p className="quiz-disclaimer">These preview rankings are temporary and use sample answers.</p>
+              <button className="quiz-link" disabled={sending} onClick={restart}>Play as another guest →</button>
             </>
           )}
         </section>

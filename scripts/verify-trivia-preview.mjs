@@ -19,15 +19,16 @@ test("the wedding homepage links to the trivia preview", () => {
 
 test("the guest entry form renders and links to the MC desk", () => {
   const page = html("trivia");
-  assert.match(page, /Your table or team name/);
-  assert.match(page, /<input[^>]*id="table"/);
+  assert.match(page, /Your name or nickname/);
+  assert.match(page, /public leaderboard/);
+  assert.match(page, /<input[^>]*id="player"/);
   assert.match(page, /href="\/trivia\/host"/);
 });
 
-test("the MC desk accepts entries, offers sample tables and opens the projector", () => {
+test("the MC desk shows submitted scores, offers sample players and opens the projector", () => {
   const page = html("trivia/host");
-  assert.match(page, /Code or full copied entry/);
-  assert.match(page, /Try a reveal with three sample tables/);
+  assert.match(page, /Guest scores appear automatically after submission/);
+  assert.match(page, /Try a reveal with three sample players/);
   assert.match(page, /href="\/trivia\/screen"/);
   assert.match(page, /href="\/trivia"/);
 });

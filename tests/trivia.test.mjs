@@ -10,76 +10,64 @@ registerHooks({
   },
 });
 const { questions } = await import("../src/content/trivia.ts");
-const { decode, emptyBoard, encode, isBoard, practiceBoard, register, scores, show, titleAt } =
+const { demoRows, displayName, emptyBoard, isBoard, isRows, isSheet, practiceBoard, score, show, titleAt } =
   await import("../src/app/trivia/game.ts");
 
-const picks = questions.map(q => q.choices[0] || "The Office");
-const code = encode(picks);
+const winning = questions.map(q => q.example.split("/")[0].trim());
 
-test("22 prompts and a single write-in at #19", () => {
+test("22 prompts, a single write-in, and an answer for every choice", () => {
   assert.equal(questions.length, 22);
   assert.equal(titleAt, 18);
   assert.equal(questions.filter(q => !q.choices.length).length, 1);
   for (const q of questions.filter(q => q.choices.length)) {
-    assert.ok(q.choices.length <= 4 && q.choices.includes(q.example));
+    assert.ok(q.choices.includes(q.example));
   }
+  assert.ok(isSheet(winning));
 });
 
-test("each option survives the short table code, including high digits", () => {
-  for (let i = 0; i < questions.length; i++) {
-    for (const option of questions[i].choices) {
-      const sheet = [...picks];
-      sheet[i] = option;
-      const compact = encode(sheet).toLowerCase().replaceAll("-", "");
-      assert.deepEqual(decode(compact, sheet[titleAt]), sheet);
-    }
-  }
-  const last = questions.map(q => q.choices.at(-1) || "The Office");
-  assert.deepEqual(decode(encode(last), "The Office"), last);
+test("drafts can be incomplete but reject corrupt, stale or oversized entries", () => {
+  assert.ok(isSheet(questions.map(() => "")));
+  assert.equal(isSheet([]), false);
+  assert.equal(isSheet(winning.with(1, "invalid choice")), false);
+  assert.equal(isSheet(winning.with(titleAt, "x".repeat(81))), false);
+  assert.equal(isSheet(winning.with(0, null)), false);
 });
 
-test("reject incomplete sheets, wrong editions, typos, empty or duplicate teams", () => {
-  assert.throws(() => encode([]));
-  assert.throws(() => decode(code, "  "));
-  assert.throws(() => decode("X" + code.slice(1), "The Office"));
-  assert.throws(() => decode(code.slice(0, 2) + "1" + code.slice(3), "The Office"));
-  assert.throws(() => register(emptyBoard, " ", code, "The Office"));
-  const saved = register(emptyBoard, "Table  A", code, "The Office");
-  assert.throws(() => register(saved, " table a ", code, "The Office"));
-  assert.equal(emptyBoard.entries.length, 0);
+test("nicknames are trimmed, with spaces preserved between words", () => {
+  assert.equal(displayName("  Chris   D   "), "Chris D");
+  assert.equal(displayName("  "), "");
 });
 
-test("accept aliases, rank ties equally and rescore when the MC changes an answer", () => {
-  const winner = encode(emptyBoard.key);
-  let b = register(emptyBoard, "A", winner, "Parks & Recreation");
-  b = register(b, "B", winner, "THE OFFICE!");
-  b = register(b, "C", winner, "Another movie");
-  assert.deepEqual(scores(b).map(r => [r.rank, r.points]), [[1,22],[1,22],[3,21]]);
-  assert.equal(scores({ ...b, key: b.key.map((s, i) => i === titleAt ? "Another movie" : s) })[0].name, "C");
+test("the shared key counts aliases once and awards no credit for blanks", () => {
+  assert.equal(score(winning), 22);
+  assert.equal(score(winning.with(titleAt, "Parks & Recreation")), 22);
+  assert.equal(score(winning.with(titleAt, "THE OFFICE!")), 22);
+  assert.equal(score(winning.with(titleAt, "Another film")), 21);
+  assert.equal(score(winning.with(titleAt, "")), 21);
+  assert.equal(score(questions.map(() => "")), 0);
 });
 
-test("demo is separate, moving slides conceals the next answer and respects bounds", () => {
-  const demo = practiceBoard();
-  assert.equal(demo.entries.length, 3);
-  const next = show({ ...demo, revealed: true }, 1);
+test("the MC demo uses the shared scoring rules and independent sample players", () => {
+  assert.equal(demoRows.length, 3);
+  assert.deepEqual(demoRows.map(r => [r.rank, r.points]), [[1, 19], [2, 16], [3, 13]]);
+  assert.equal(practiceBoard.practice, true);
+  assert.equal(emptyBoard.practice, false);
+});
+
+test("moving slides hides the next answer and respects bounds", () => {
+  const next = show({ ...practiceBoard, revealed: true }, 1);
   assert.equal(next.revealed, false);
   assert.equal(next.slide, 1);
   assert.equal(show(next, -2).slide, -1);
   assert.equal(show(next, 99).slide, 22);
 });
 
-test("demo tables use the MC’s saved key without changing it", () => {
-  const key = [...picks];
-  key[titleAt] = "Inception / The Matrix";
-  const demo = practiceBoard({ ...emptyBoard, key });
-  assert.equal(demo.entries[0].answers[titleAt], "Inception");
-  assert.equal(demo.key[titleAt], "Inception / The Matrix");
-  assert.deepEqual(demo.key, key);
-});
-
-test("recover a stored board and reject malformed snapshots", () => {
-  assert.ok(isBoard(JSON.parse(JSON.stringify(practiceBoard()))));
-  assert.equal(isBoard({ ...emptyBoard, key: [] }), false);
-  assert.equal(isBoard({ ...emptyBoard, entries: [null] }), false);
+test("only restore valid projector and public ranking snapshots", () => {
+  assert.ok(isBoard(JSON.parse(JSON.stringify(practiceBoard))));
   assert.equal(isBoard({ ...emptyBoard, slide: 99 }), false);
+  assert.ok(isRows(demoRows));
+  assert.ok(isRows([]));
+  assert.equal(isRows([{ rank: 1, name: "", points: 1 }]), false);
+  assert.equal(isRows([{ rank: 1, name: "Alex", points: 23 }]), false);
+  assert.equal(isRows([{ rank: 2, name: "Alex", points: 0 }]), false);
 });
