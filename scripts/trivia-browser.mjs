@@ -29,20 +29,30 @@ export async function checkBrowser(urls, password, choices) {
         }
       }
       if ([2,3,5,9,14,16,17].includes(i)) {
-        await guest.waitForFunction(() => {
-          const photos = [...document.querySelectorAll(".pick-options img")];
-          return photos.length >= 2 && photos.every(p => p.complete && p.naturalWidth > 300);
-        });
+        const portraits = i < 14;
+        const photos = guest.locator(".pick-options img");
+        assert.equal(await photos.count(), portraits ? 2 : 4);
+        for (const image of await photos.all()) {
+          await image.scrollIntoViewIfNeeded();
+          const info = await image.evaluate(async img => {
+            await img.decode();
+            return { local:new URL(img.currentSrc).origin === location.origin, width:img.naturalWidth };
+          });
+          assert.equal(info.local,true);
+          assert.equal(info.width, portraits ? 1600 : 640);
+        }
       }
       assert.ok(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "Overflow on round " + (i+1));
       await guest.locator(".quiz-actions button[type=submit]").tap();
       if (i<21) await guest.locator(".quiz-question .quiz-row").first().filter({hasText:(i+2)+" / 22"}).waitFor();
     }
+    console.log("Submitting mobile sheet");
     await guest.locator(".quiz-submit").tap();
     await guest.getByText("24 / 24", {exact:true}).waitFor();
     await guest.reload();
     await guest.getByText("24 / 24", {exact:true}).waitFor();
     assert.deepEqual(errors,[]);
+    console.log("Mobile reload passed, checking remote MC");
     const mc = await browser.newPage();
     const screen = await browser.newPage({viewport:{width:1280,height:720}});
     await screen.goto(urls[1]+"/trivia/screen");

@@ -28,7 +28,7 @@ function Photo({ index, option }: Face) {
           style={{ position: "absolute", maxWidth: "none", width: "400%", height: "auto",
             left: -portrait.x / 4 + "%", top: -portrait.y / 5 + "%" }} />
       ) : (
-        <Image src={src} alt="" fill unoptimized={!src.startsWith("/")}
+        <Image src={src} alt="" fill unoptimized={src.startsWith("/images/trivia/") || src.startsWith("data:")}
           sizes="(max-width: 600px) 46vw, 300px" onError={() => setFailed(true)}
           style={{ objectFit: "cover" }} />
       )}
