@@ -181,7 +181,7 @@
 .pick-badge .pick-label { padding: 0 3px; font-size: clamp(14px, 3vw, 17px); }
 
 /* Screen picks. */
-.pick-poster .pick-options { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 10px; }
+
 .pick-poster .pick-frame { aspect-ratio: 2 / 3; }
 .pick-poster .pick-item { justify-content: flex-start; padding: 3px; color: var(--color-oat); background: var(--color-olive-black); }
 .pick-poster .pick-label { font-size: 14px; padding: 7px 2px; margin-block: auto; }
@@ -189,12 +189,8 @@
 .pick-poster [aria-pressed=false] .pick-check { opacity: 1; transform: none; color: transparent; background: #1f251b88; }
 .pick-note { margin-bottom: 16px; font-size: 16px; }
 .pick-selected { margin-top: 10px; text-align: center; font-size: 14px; }
-@media (min-width: 360px) {
-  .pick-poster .pick-options { grid-template-columns: repeat(3, minmax(0,1fr)); }
-}
-@media (min-width: 560px) {
-  .pick-poster .pick-options { grid-template-columns: repeat(4, minmax(0,1fr)); }
-}
+
+
 
 /* Guest count ticket. */
 .pick-count { max-width: 420px; margin: auto; background: #fffbf2; border-block: 2px dashed var(--color-olive); padding: 20px 10px; text-align: center; }
@@ -227,3 +223,34 @@
 .quiz-controls .pick-reveal .pick-item { width: min(40%, 114px); }
 .quiz-controls .pick-reveal .pick-match-print { font-size: 15px; }
 .quiz-controls .pick-reveal.pick-pet .pick-frame { width: 156px; }
+
+/* A peek at the next print signals horizontal scrolling. The buttons work
+   without a swipe, including when the guest uses a keyboard. */
+.pick-poster .pick-options {
+  display: flex;
+  overflow-x: auto;
+  padding: 6px 6px 12px;
+  gap: 10px;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--color-olive) var(--color-blush);
+}
+.pick-poster .pick-options .pick-item { flex: 0 0 43%; scroll-snap-align: start; }
+.poster-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.poster-controls button {
+  flex: 0 0 46px;
+  height: 46px;
+  border: 1px solid var(--color-olive);
+  color: var(--color-olive-black);
+  border-radius: 50%;
+  font-size: 21px;
+}
+@media (min-width: 550px) { .pick-poster .pick-options .pick-item { flex-basis: 28%; } }
