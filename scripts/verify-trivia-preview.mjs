@@ -17,27 +17,17 @@ test("the wedding homepage links to the trivia preview", () => {
   assert.match(page, /Play wedding trivia/);
 });
 
-test("the guest entry form renders and links to the MC desk", () => {
+test("guest page contains no MC link", () => {
   const page = html("trivia");
   assert.match(page, /Your name or nickname/);
   assert.match(page, /public leaderboard/);
-  assert.match(page, /two bonus points/);
-  assert.match(page, /<input[^>]*id="player"/);
-  assert.match(page, /href="\/trivia\/host"/);
+  assert.doesNotMatch(page, /href="\/trivia\/host"/);
 });
 
-test("the MC desk shows submitted scores, offers sample players and opens the projector", () => {
-  const page = html("trivia/host");
-  assert.match(page, /Guest scores appear automatically after submission/);
-  assert.match(page, /Try a reveal with three sample players/);
-  assert.match(page, /Jump to a question/);
-  assert.match(page, /href="\/trivia\/screen"/);
-  assert.match(page, /href="\/trivia"/);
+test("the host HTML exposes no answer key", () => {
+  assert.doesNotMatch(html("trivia/host"), /Answer key|Bardelli|Harry Potter/);
 });
 
-test("the projector starts in the lobby and links back to the desk", () => {
-  const page = html("trivia/screen");
-  assert.match(page, /How well do you/);
-  assert.match(page, /another tab of this browser to start/);
-  assert.match(page, /href="\/trivia\/host"/);
+test("the independent projector connects to the MC", () => {
+  assert.match(html("trivia/screen"), /Connecting to the MC/);
 });

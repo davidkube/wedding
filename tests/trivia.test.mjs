@@ -6,21 +6,22 @@ import test from "node:test";
 // Resolve the one extensionless TS import the same way Next does.
 registerHooks({
   resolve(specifier, context, next) {
-    return next(specifier === "../../content/trivia" ? specifier + ".ts" : specifier, context);
+    if (specifier === "server-only") return { shortCircuit: true, url: "data:text/javascript,export default {}" };
+    return next(specifier.startsWith(".") && !specifier.endsWith(".ts") ? specifier + ".ts" : specifier, context);
   },
 });
 const { questions } = await import("../src/content/trivia.ts");
-const { demoRows, displayName, emptyBoard, isBoard, isRows, isSheet, practiceBoard, score, show, titleAt, countAt, maxPoints, complete, answerLabel } =
+const { displayName, emptyBoard, isBoard, isRows, isSheet, show, titleAt, countAt, maxPoints, complete, answerLabel } =
   await import("../src/app/trivia/game.ts");
 
-const winning = questions.map(q => q.example);
+const { answers: winning, score } = await import("../src/app/api/trivia/scoring.ts");
 
 test("22 prompts, a poster selection, a numeric guess and a valid key", () => {
   assert.equal(questions.length, 22);
   assert.equal(titleAt, 18);
   assert.equal(questions.filter(q => !q.choices.length).length, 1);
   assert.equal(countAt, 19);
-  questions.forEach((q, i) => assert.ok(complete(i, q.example)));
+  questions.forEach((q, i) => assert.ok(complete(i, winning[i])));
   assert.ok(isSheet(winning));
 });
 
@@ -36,7 +37,7 @@ test("the approved answers match all 22 guest rounds", () => {
 });
 
 test("both ceremony answers earn one point, with 15:30 the official time", () => {
-  assert.equal(questions[11].example, "15:30");
+  assert.equal(winning[11], "15:30");
   for (const time of ["15:30", "16:00"]) {
     assert.equal(complete(11, time), true);
     assert.equal(score(winning.with(11, time)), maxPoints);
@@ -77,15 +78,12 @@ test("guest-count bonus is symmetric at every boundary", () => {
   for (const v of ["0", "0120", "1.2", "120 guests", "1000"]) assert.equal(complete(19, v), false);
 });
 
-test("the MC demo uses the shared scoring rules and independent sample players", () => {
-  assert.equal(demoRows.length, 3);
-  assert.deepEqual(demoRows.map(r => [r.rank, r.points]), [[1, 21], [2, 18], [3, 15]]);
-  assert.equal(practiceBoard.practice, true);
-  assert.equal(emptyBoard.practice, false);
+test("no public answers or scoring metadata", () => {
+  for (const q of questions) assert.deepEqual(Object.keys(q).sort(), ["choices", "prompt"]);
 });
 
 test("moving slides hides the next answer and respects bounds", () => {
-  const next = show({ ...practiceBoard, revealed: true }, 1);
+  const next = show({ ...emptyBoard, revealed: true }, 1);
   assert.equal(next.revealed, false);
   assert.equal(next.slide, 1);
   assert.equal(show(next, -2).slide, -1);
@@ -93,9 +91,9 @@ test("moving slides hides the next answer and respects bounds", () => {
 });
 
 test("only restore valid projector and public ranking snapshots", () => {
-  assert.ok(isBoard(JSON.parse(JSON.stringify(practiceBoard))));
+  assert.ok(isBoard(JSON.parse(JSON.stringify(emptyBoard))));
   assert.equal(isBoard({ ...emptyBoard, slide: 99 }), false);
-  assert.ok(isRows(demoRows));
+  assert.ok(isRows([{ id: "r", name: "A", points: 24, rank: 1 }]));
   assert.ok(isRows([]));
   assert.equal(isRows([{ rank: 1, name: "", points: 1 }]), false);
   assert.equal(isRows([{ rank: 1, name: "Alex", points: 25 }]), false);

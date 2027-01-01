@@ -180,3 +180,5 @@
   .quiz-enter { animation: quiz-in 240ms ease-out; }
   @keyframes quiz-in { from { transform: translateY(7px); opacity: 0; } }
 }
+
+@media (max-width: 760px) { .quiz-desk .quiz-controls { grid-row: 1; } }

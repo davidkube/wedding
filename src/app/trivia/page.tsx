@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -9,16 +8,16 @@ import { questions } from "@/content/trivia";
 import { answerLabel, complete, countAt, displayName, isSheet, maxPoints } from "./game";
 import { QuizChoices } from "./QuizChoices";
 import { useSaved } from "./useSaved";
-import { requestStandings, useStandings } from "./useStandings";
+import { request, useStandings } from "./useStandings";
 import { Leaderboard } from "./Stage";
 
 const total = questions.length;
-const blank = { playerId: "", name: "", answers: questions.map(() => ""), step: -1, editing: false };
+const blank = { roundId: "", receipt: "", playerId: "", name: "", answers: questions.map(() => ""), step: -1, editing: false };
 const portrait = gallery.stills[0].image;
 
 function isRound(value: unknown): value is typeof blank {
   const round = value as typeof blank | null;
-  return !!round && isSheet(round.answers) && typeof round.name === "string" &&
+  return !!round && typeof round.roundId === "string" && typeof round.receipt === "string" && isSheet(round.answers) && typeof round.name === "string" &&
     typeof round.playerId === "string" && (round.step < 0 || !!round.playerId) &&
     typeof round.editing === "boolean" && Number.isInteger(round.step) &&
     round.step >= -1 && round.step <= total + 1;
@@ -37,15 +36,17 @@ export default function Play() {
   const question = questions[step];
   const nickname = displayName(name);
   const submitted = step === total + 1;
-  const { rows, error: refreshError, setRows, retry } = useStandings(submitted);
-  const mine = rows?.find(row => row.name === nickname);
+  const { state, error: refreshError, setState, retry } = useStandings("guest", step === -1 || submitted || step === total);
+  const rows = state?.rows;
+  const mine = rows?.find(row => row.id === round.receipt);
+  const stale = !!state && !!round.roundId && round.roundId !== state.round;
   const ready = question && complete(step, answers[step]);
   const done = questions.every((_, i) => complete(i, answers[i]));
   const answered = questions.filter((_, i) => complete(i, answers[i])).length;
 
   function move(to: number, edit = false) {
     // Allocate once, before any network request. A timeout can safely reuse the same ID.
-    save({ ...round, playerId: playerId || crypto.randomUUID(), step: to, editing: edit });
+    save({ ...round, roundId: round.roundId || state?.round || "", playerId: playerId || crypto.randomUUID(), step: to, editing: edit });
     setError("");
     focusTitle();
   }
@@ -57,12 +58,12 @@ export default function Play() {
     setSending(true);
     setError("");
     try {
-      const next = await requestStandings({ playerId, name: nickname, answers });
-      if (!next.some(row => row.name === nickname)) {
+      const next = await request({ action: "submit", playerId, round: round.roundId, name: nickname, answers });
+      if (!next.receipt || next.round !== round.roundId) {
         throw Error("Your score hasn’t appeared yet. Please try again.");
       }
-      setRows(next);
-      save({ ...round, name: nickname, step: total + 1, editing: false });
+      setState(next);
+      save({ ...round, receipt: next.receipt, name: nickname, step: total + 1, editing: false });
       focusTitle();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your answers are saved. Please try again.");
@@ -72,7 +73,7 @@ export default function Play() {
   }
   function restart() {
     save(blank);
-    setRows(null);
+    retry();
     setError("");
     focusTitle();
   }
@@ -80,21 +81,26 @@ export default function Play() {
   return (
     <>
       {temporary && <p role="alert" className="quiz-note">Storage unavailable. Keep this tab open.</p>}
-      {step === -1 ? (
+      {stale ? (
+        <section className="quiz-paper" role="status">
+          <h1 className="display">A new round has started.</h1>
+          <Button onClick={restart}>Start again</Button>
+        </section>
+      ) : step === -1 ? (
         <div className="quiz-intro">
           <div>
             <p className="mono-caps quiz-tag">Wedding trivia / 22 questions</p>
             <h1 id="quiz-title" tabIndex={-1} className="display">How well do<br />you <em>know us?</em></h1>
             <p>Play at your own pace. Each answer is worth one point, with two bonus points up for grabs on the guest count.</p>
-            <form onSubmit={e => { e.preventDefault(); if (name.trim()) move(0); }}>
+            <form onSubmit={e => { e.preventDefault(); if (state?.open && name.trim()) move(0); }}>
               <label htmlFor="player">Your name or nickname</label>
               <input id="player" aria-describedby="quiz-privacy" autoComplete="off" placeholder="e.g. Alex M" maxLength={32} value={name}
                 onChange={e => save({ ...round, name: e.target.value })} />
               <small id="quiz-privacy">Your nickname and score will appear on the public leaderboard.</small>
-              <Button type="submit" disabled={!name.trim()}>{answers.some(Boolean) ? "Continue" : "Let’s play"} →</Button>
+              <Button type="submit" disabled={!state?.open || !name.trim()}>{answers.some(Boolean) ? "Continue" : "Let’s play"} →</Button>
             </form>
-            <p className="quiz-note">Rehearsal · Temporary rankings</p>
-            <Link className="quiz-link" href="/trivia/host">Open MC desk ↗</Link>
+            {refreshError ? <p role="alert">{refreshError} <button className="quiz-link" onClick={retry}>Retry</button></p>
+              : !state ? <p role="status">Checking the round…</p> : !state.open && <p role="status">Submissions are closed.</p>}
           </div>
           {portrait && <figure className="polaroid">
             <span className="tape" />
@@ -135,6 +141,7 @@ export default function Play() {
               </label>
               <p>Submit to share your nickname and score with the other guests. Your answers are final once you submit.</p>
               {error && <p role="alert" className="quiz-error">{error}</p>}
+              {state && !state.open && <p>Submissions are closed. You can still recover a saved entry.</p>}
               <Button className="quiz-submit" disabled={sending || !done || !nickname} onClick={submit}>
                 {sending ? "Submitting…" : "Submit"}
               </Button>
@@ -161,21 +168,18 @@ export default function Play() {
                 </div>
               ) : rows ? (
                 <>
-                  <p role="status">Your score is missing from the temporary rankings. You can submit your saved answers again.</p>
-                  <Button disabled={sending} onClick={submit}>{sending ? "Submitting…" : "Submit again"}</Button>
-                  <button className="quiz-link" disabled={sending} onClick={() => move(total)}>Review entry</button>
+                  <p role="status">Your entry is no longer on the board. Please check with the MC.</p>
                 </>
               ) : !refreshError && <p role="status">Checking your rank…</p>}
               {error && <p role="alert" className="quiz-error">{error}</p>}
               {refreshError && <p role="alert" className="quiz-error">{refreshError} <button className="quiz-link" onClick={retry}>Refresh</button></p>}
-              {rows && <Leaderboard rows={rows} current={nickname} />}
-              <p className="quiz-disclaimer">These preview rankings are temporary.</p>
+              {rows && <Leaderboard rows={rows} current={round.receipt} />}
               <button className="quiz-link" disabled={sending} onClick={restart}>Play as another guest →</button>
             </>
           )}
         </section>
       )}
-      {step >= 0 && <p className="quiz-note">Rehearsal · {temporary ? "This tab only" : "Saved on this device"}</p>}
+      {step >= 0 && <p className="quiz-note">{temporary ? "This tab only" : "Saved on this device"}</p>}
     </>
   );
 }

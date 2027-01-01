@@ -1,21 +1,8 @@
-// Source photographs from the couple’s site and Unsplash. The captions and
+// Source credits in scripts/trivia-images.mjs. The captions and
 // selectable buttons remain usable even if mobile data drops mid-round.
 type Picture = { src: string; portrait?: { x: number; y: number } };
 
-const photographs = [
-  "1652509573480-a190f1c61f6d", // https://unsplash.com/pt-br/fotografias/uma-mao-segurando-uma-chave-pJiZUJV0Mgw
-  "1582461200085-9d83d1cca778", // https://unsplash.com/photos/a-person-holding-a-flashlight-in-their-hand-US27lNtFayc
-  "1499803270242-467f7311582d", // https://unsplash.com/photos/hiking-backpacks-on-grass-with-mountains-background-D75_5tWZDQ4
-  "1618677366787-9727aacca7ea", // https://unsplash.com/photos/black-framed-sunglasses-on-white-surface-DQcu4QOdj5c
-  "1605054889916-4e6e6c7ef9b3", // https://unsplash.com/es/fotos/libro-abierto-sobre-mesa-de-madera-marron-9q_fpEbcMOM
-  "1724937721130-c9a9a4ee477e", // https://unsplash.com/photos/a-close-up-of-a-necklace-on-a-black-cloth-D9vqwfE7YGI
-  "1560088161-ca82e528afc9", // https://unsplash.com/fr/photos/personnes-se-produisant-sur-scene-8adqeHcZENI
-  "1510940545959-2bdb185a60de", // https://unsplash.com/photos/person-holding-black-and-gray-slr-camera-HAkJVDju4qA
-  "1588497007661-22f778c999ff", // https://unsplash.com/photos/red-and-black-vinyl-record-2Slt6VNTeSQ
-  "1621932332797-6d600e63e1c5", // https://unsplash.com/photos/person-wearing-brown-leather-strap-gold-round-analog-watch-N5Giu01zJcg
-  "1566854119089-b57a359d165e", // https://unsplash.com/photos/fBToFoDmyCo
-  "1596241913242-b20788b3dfeb", // https://unsplash.com/es/fotos/una-mesa-de-picnic-con-una-cesta-y-flores-NjQ_gzJfeiw
-];
+
 
 // Small original screen-printed title cards. Keep the whole shelf offline
 // after the script loads, without poster API credentials or third-party embeds.
@@ -48,8 +35,8 @@ export function picture(index: number, option: number): Picture {
   if (index === 13) return { src: "/images/lighty.JPG" };
   if (index === 18) return { src: poster(option) };
   if ([14, 16, 17].includes(index)) {
-    const id = photographs[(index === 14 ? 0 : index === 16 ? 4 : 8) + option];
-    return { src: "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=560&h=390&q=78" };
+    const id = (index === 14 ? 0 : index === 16 ? 4 : 8) + option;
+    return { src: "/images/trivia/" + id + ".jpg" };
   }
   // Top left of each 400 × 500 portrait within the 1600 × 1067 still.
   return {
