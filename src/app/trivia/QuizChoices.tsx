@@ -16,14 +16,21 @@ const formats = [
 ];
 
 function Photo({ index, option }: Face) {
-  const { src, zoom = 1, position = "50% 50%" } = picture(index, option);
+  const { src, portrait } = picture(index, option);
   const [failed, setFailed] = useState(false);
   return (
     <span className="pick-frame" aria-hidden="true">
-      {failed ? <span className="pick-placeholder">P &amp; D</span> : (
+      {failed ? <span className="pick-placeholder">P &amp; D</span> : portrait ? (
+        // Both choices reuse the same full-resolution still. Crop at layout size
+        // so a small, compressed thumbnail never gets magnified on high-DPI phones.
+        <Image src={src} alt="" width={1600} height={1067} unoptimized
+          onError={() => setFailed(true)}
+          style={{ position: "absolute", maxWidth: "none", width: "400%", height: "auto",
+            left: -portrait.x / 4 + "%", top: -portrait.y / 5 + "%" }} />
+      ) : (
         <Image src={src} alt="" fill unoptimized={!src.startsWith("/")}
           sizes="(max-width: 600px) 46vw, 300px" onError={() => setFailed(true)}
-          style={{ objectFit: "cover", objectPosition: position, transformOrigin: position, transform: "scale(" + zoom + ")" }} />
+          style={{ objectFit: "cover" }} />
       )}
     </span>
   );

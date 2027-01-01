@@ -26,6 +26,8 @@ async function checkBoard(cache) {
   const second = createLeaderboard(cache, scope);
   const guest = game();
   const other = { ...game(), name: "  Jo   A ", points: 22 };
+  // The ceremony starts at 15:30, but a 16:00 pick also gets full credit.
+  guest.answers[11] = "16:00";
   other.answers[0] = questions[0].choices.find(c => c !== questions[0].example);
   assert.equal((await first.submit(req(guest))).status, 200);
   const response = await second.submit(req(other));

@@ -38,12 +38,13 @@ export default function Host() {
           <Leaderboard rows={rows} />
           <details>
             <summary>Preview answer key</summary>
-            <p>Some answers are still examples. A perfect score is {maxPoints} points. Guests must select the full set of titles to get the film and TV question right.</p>
+            <p>A perfect score is {maxPoints} points. Guests must select the full set of titles to get the film and TV question right.</p>
             <ol>
               {questions.map((q, i) => (
                 <li className="quiz-entry" key={q.prompt}>
                   <p>{i + 1}. {q.prompt}</p>
                   <strong>{q.example}</strong>
+                  {q.alsoAccept && <small>{q.alsoAccept.join(", ")} also earns a point.</small>}
                   {i === countAt && <small>3 points for an exact guess, 2 within 5, 1 within 10.</small>}
                 </li>
               ))}

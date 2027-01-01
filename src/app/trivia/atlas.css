@@ -88,7 +88,9 @@
   touch-action: manipulation;
 }
 
-.quiz-atlas-choice > span {
+.quiz-atlas-place { min-width: 0; overflow-wrap: anywhere; }
+.quiz-atlas-place small { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
+.quiz-atlas-choice > span:first-child {
   flex: 0 0 22px;
   line-height: 22px;
   text-align: center;
@@ -104,7 +106,7 @@
   border-color: var(--color-wine);
 }
 
-.quiz-atlas-choice[aria-pressed="true"] > span {
+.quiz-atlas-choice[aria-pressed="true"] > span:first-child {
   color: var(--color-ink);
   background: var(--color-mustard);
 }

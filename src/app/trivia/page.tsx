@@ -93,7 +93,7 @@ export default function Play() {
               <small id="quiz-privacy">Your nickname and score will appear on the public leaderboard.</small>
               <Button type="submit" disabled={!name.trim()}>{answers.some(Boolean) ? "Continue" : "Let’s play"} →</Button>
             </form>
-            <p className="quiz-note">Rehearsal · Sample answers · Temporary rankings</p>
+            <p className="quiz-note">Rehearsal · Temporary rankings</p>
             <Link className="quiz-link" href="/trivia/host">Open MC desk ↗</Link>
           </div>
           {portrait && <figure className="polaroid">
@@ -169,13 +169,13 @@ export default function Play() {
               {error && <p role="alert" className="quiz-error">{error}</p>}
               {refreshError && <p role="alert" className="quiz-error">{refreshError} <button className="quiz-link" onClick={retry}>Refresh</button></p>}
               {rows && <Leaderboard rows={rows} current={nickname} />}
-              <p className="quiz-disclaimer">These preview rankings are temporary and use sample answers.</p>
+              <p className="quiz-disclaimer">These preview rankings are temporary.</p>
               <button className="quiz-link" disabled={sending} onClick={restart}>Play as another guest →</button>
             </>
           )}
         </section>
       )}
-      {step >= 0 && <p className="quiz-note">Rehearsal · {temporary ? "This tab only" : "Saved on this device"} · Sample choices</p>}
+      {step >= 0 && <p className="quiz-note">Rehearsal · {temporary ? "This tab only" : "Saved on this device"}</p>}
     </>
   );
 }

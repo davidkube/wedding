@@ -1,6 +1,6 @@
 // Source photographs from the couple’s site and Unsplash. The captions and
 // selectable buttons remain usable even if mobile data drops mid-round.
-type Picture = { src: string; position?: string; zoom?: number };
+type Picture = { src: string; portrait?: { x: number; y: number } };
 
 const photographs = [
   "1652509573480-a190f1c61f6d", // https://unsplash.com/pt-br/fotografias/uma-mao-segurando-uma-chave-pJiZUJV0Mgw
@@ -51,5 +51,9 @@ export function picture(index: number, option: number): Picture {
     const id = photographs[(index === 14 ? 0 : index === 16 ? 4 : 8) + option];
     return { src: "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&w=560&h=390&q=78" };
   }
-  return { src: "/images/stills/window_nook.jpg", position: option ? "36% 57.5%" : "62.8% 65.5%", zoom: 3.7 };
+  // Top left of each 400 × 500 portrait within the 1600 × 1067 still.
+  return {
+    src: "/images/stills/window_nook.jpg",
+    portrait: option === 1 ? { x: 408, y: 365 } : { x: 782, y: 421 },
+  };
 }

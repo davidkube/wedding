@@ -24,6 +24,28 @@ test("22 prompts, a poster selection, a numeric guess and a valid key", () => {
   assert.ok(isSheet(winning));
 });
 
+test("the approved answers match all 22 guest rounds", () => {
+  assert.deepEqual(questions[0].choices, ["At work", "At a party", "At school", "At church"]);
+  assert.deepEqual(winning, [
+    "At church", "Bardelli's", "Peighton", "Peighton", "On a boat", "Peighton",
+    "Park's Edge Cafe", "Korean", "Northcliff", "Peighton kissed David",
+    "22 November 2025", "15:30", "Bali", "Light", "Car keys", "Walks in the park",
+    "A group dance class", "A surprise visit from Joburg to Cape Town",
+    "Harry Potter / Bridgerton", "120", "Erinvale", "Disneyland Paris",
+  ]);
+});
+
+test("both ceremony answers earn one point, with 15:30 the official time", () => {
+  assert.equal(questions[11].example, "15:30");
+  for (const time of ["15:30", "16:00"]) {
+    assert.equal(complete(11, time), true);
+    assert.equal(score(winning.with(11, time)), maxPoints);
+  }
+  for (const time of ["14:30", "15:00", "15:45", ""]) {
+    assert.equal(score(winning.with(11, time)), maxPoints - 1);
+  }
+});
+
 test("drafts can be incomplete but reject corrupt, stale or oversized entries", () => {
   assert.ok(isSheet(questions.map(() => "")));
   assert.equal(isSheet([]), false);

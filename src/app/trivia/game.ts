@@ -60,7 +60,7 @@ export function score(answers: string[]): number {
       const correct = q.example.split(" / ");
       return points + Number(selected.size === correct.length && correct.every(t => selected.has(t)));
     }
-    return points + Number(answer === q.example);
+    return points + Number(answer === q.example || !!q.alsoAccept?.includes(answer));
   }, 0);
 }
 

@@ -36,14 +36,24 @@ export function Postcard({ option }: { option: number }) {
         </>
       ) : option === 2 ? (
         <>
-          <path d="M0 66Q45 49 95 60T160 56V92H0Z" fill="#8c904c" />
-          <path d="M53 92L109 57L90 76L98 92Z" fill="#d1a66a" />
-          {[4, 24, 42, 65, 117, 135, 154].map((x, i) => (
-            <g key={x} transform={"translate(" + x + " " + (i % 2 ? 14 : 0) + ")"}>
-              <path d="M0 22V80" stroke="#573d2a" strokeWidth="5" />
-              <path d="M0 -6L-12 23H-6L-17 41H-10L-20 58H20L10 41H17L6 23H12Z" fill={i % 2 ? "#1d4035" : "#34624d"} />
+          <path fill="#996448" d="M0 69H160V92H0Z" />
+          <rect x="20" y="19" width="120" height="61" fill="#e9b679" />
+          <path d="M17 19H143M24 14H136" stroke="#853e32" strokeWidth="5" />
+          <path fill="#2b4c40" d="M30 45H64V70H30ZM96 45H130V70H96ZM70 80V50Q80 38 90 50V80Z" />
+          <path d="M47 45V70M113 45V70M30 58H64M96 58H130" stroke="#f7e6bc" strokeWidth="2" />
+          {Array.from({length: 11}, (_, i) => (
+            <path key={i} transform={"translate(" + (14 + i * 12) + " 24)"}
+              fill={i % 2 ? "#fff0ce" : "#ae392a"} d="M6 0H17L12 13Q12 23 6 23T0 13Z" />
+          ))}
+          {[15, 145].map(x => (
+            <g key={x} transform={"translate(" + x + " 55)"}>
+              <path d="M0 0V22" stroke="#533c28" strokeWidth="3" />
+              <ellipse rx="11" ry="16" fill="#536c34" />
+              <path d="M-9 16H9L6 30H-6Z" fill="#c65738" />
             </g>
           ))}
+          <path d="M36 86L40 72H54L58 86M102 86L106 72H120L124 86" fill="#fff0ce" />
+          <path d="M38 79H56M104 79H122" stroke="#ae392a" strokeWidth="2" />
         </>
       ) : (
         <>
